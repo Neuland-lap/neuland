@@ -56,6 +56,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 .ve{padding:8px 0;border-top:1px solid var(--line)}
 .ve .row{margin:6px 0 0}
 .vt{font-weight:600}
+.vchk{display:flex;align-items:center;gap:8px;margin:0}
+.vchk input{width:20px;height:20px;flex:none}
+.vsub{color:var(--muted);font-size:.85rem}
 .vp{margin:4px 0;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
 .nrn{display:none;position:absolute;left:-4px;top:-4px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:10px;line-height:16px;text-align:center;font-weight:700;pointer-events:none}
 .raum.zeigNr .nrn{display:block}
@@ -120,7 +123,14 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     <button id="pdfbtn">Als PDF</button>
   </div>
   <section id="verlauf" class="vl" hidden>
-    <div class="row" style="margin:0 0 4px"><strong>Verlauf</strong><button id="vclear" style="margin-left:auto">Verlauf leeren</button></div>
+    <strong>Verlauf</strong>
+    <div class="row" style="margin:8px 0 4px">
+      <button id="vall">Alle wählen</button>
+      <button id="vdel">Auswahl löschen</button>
+      <button id="vpdfsel">Auswahl als PDF</button>
+      <button id="vpdfall">Alles als PDF</button>
+    </div>
+    <div class="vsub" id="vcount"></div>
     <div id="vlist"></div>
   </section>
   <details class="fb" id="fb">
@@ -164,7 +174,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
   function zoom(){return (state.zoom||100)/100;}
   var wheels={}, queue=[], timers=[], animOn=false, seq=false, seqDur=1500;
   function mode(){return store.modus||0;}
-  var play=null, afterAnim=null;
+  var play=null, afterAnim=null, vsel=[], varm=null;
   function cancelPlay(){if(play){clearTimeout(play.timer);play=null;}}
   function stopAll(){cancelPlay();stopAnim();}
   function applyNames(e){
@@ -206,28 +216,51 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     selected=null;save();render();
     say('Sitzplan angezeigt: '+(e.label||'Auslosung')+'.');
   }
+  function updV(){
+    var h=state.history||[];
+    document.getElementById('vcount').textContent=h.length?(vsel.length+' von '+h.length+' ausgewählt'):'';
+    document.getElementById('vall').textContent=(h.length&&vsel.length===h.length)?'Auswahl aufheben':'Alle wählen';
+  }
   function renderVerlauf(){
     var box=document.getElementById('vlist');box.innerHTML='';
     var h=state.history||[];
+    vsel=vsel.filter(function(e){return h.indexOf(e)>=0;});
+    updV();
     if(!h.length){box.textContent='Noch keine Auslosung. Der Verlauf füllt sich, sobald du auslost.';return;}
     h.forEach(function(e){
       var d=document.createElement('div');d.className='ve';
-      var t=document.createElement('div');t.className='vt';
-      t.textContent=(e.label||'Auslosung')+' · '+new Date(e.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      var lab=document.createElement('label');lab.className='vt vchk';
+      var cb=document.createElement('input');cb.type='checkbox';cb.checked=vsel.indexOf(e)>=0;
+      cb.addEventListener('change',function(){
+        var k=vsel.indexOf(e);
+        if(cb.checked&&k<0)vsel.push(e);
+        if(!cb.checked&&k>=0)vsel.splice(k,1);
+        updV();
+      });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode((e.label||'Auslosung')+' · '+new Date(e.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})));
       var p=document.createElement('p');p.className='vp';p.textContent=listText(e);
       var b=document.createElement('div');b.className='row';
-      var s=document.createElement('button');s.textContent='Auf dem Feld zeigen';s.addEventListener('click',function(){showEntry(e);});
-      var f=document.createElement('button');f.textContent='Als PDF';f.addEventListener('click',function(){makePdf(e);});
-      b.appendChild(s);b.appendChild(f);d.appendChild(t);d.appendChild(p);d.appendChild(b);box.appendChild(d);
+      var sb=document.createElement('button');sb.textContent='Auf dem Feld zeigen';sb.addEventListener('click',function(){showEntry(e);});
+      var fb=document.createElement('button');fb.textContent='Als PDF';fb.addEventListener('click',function(){makePdf(e);});
+      b.appendChild(sb);b.appendChild(fb);d.appendChild(lab);d.appendChild(p);d.appendChild(b);box.appendChild(d);
     });
   }
   function syncRunden(){var r=store.runden||1;document.getElementById('rcount').textContent=r+(r===1?' Runde':' Runden');}
-  function makePdf(e){
+  function makePdf(list){
+    list=[].concat(list);
     var lib=window.jspdf&&window.jspdf.jsPDF;
     if(!lib){say('Der PDF-Export ist gerade nicht verfügbar. Prüf deine Verbindung.');return;}
     var doc=new lib({orientation:'landscape',unit:'mm',format:'a4'});
+    list.forEach(function(e,i){if(i>0)doc.addPage();drawPage(doc,e,i,list.length);});
+    doc.save('sitzplan'+(state.name?'-'+state.name.replace(/[^a-z0-9äöüß]+/gi,'-'):'')+(list.length>1?'-verlauf':'')+'.pdf');
+  }
+  function drawPage(doc,e,idx,total){
+    
+    
+    
     var PW=297,PH=210,M=12,top=M+10;
-    doc.setFont('helvetica','bold');doc.setFontSize(16);
+    doc.setTextColor(0,0,0);doc.setFont('helvetica','bold');doc.setFontSize(16);
     doc.text('Sitzplan'+(state.name?' '+state.name:''),M,M+4);
     doc.setFont('helvetica','normal');doc.setFontSize(10);
     doc.text([e.label,new Date(e.ts).toLocaleDateString('de-DE')].filter(Boolean).join(' · '),PW-M,M+4,{align:'right'});
@@ -251,7 +284,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
       var lines=doc.splitTextToSize(txt,Math.max(w-3,4)).slice(0,2),lh=fs*0.3528*1.15;
       lines.forEach(function(l,i){doc.text(l,cx,cy+(i-(lines.length-1)/2)*lh,{align:'center',baseline:'middle'});});
     });
-    doc.save('sitzplan'+(state.name?'-'+state.name.replace(/[^a-z0-9äöüß]+/gi,'-'):'')+'.pdf');
+    if(total>1){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120,120,120);doc.text('Seite '+(idx+1)+' von '+total,PW/2,PH-6,{align:'center'});}
   }
   function makeWheel(rot){
     var w=document.createElement('div');w.className='radwrap';
@@ -301,7 +334,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
   }
   function loadClass(){
     stopAll();state=cur();selected=null;
-    knameEl.value=state.name||'';namesEl.value=state.names==null?'':state.names;renderVerlauf();
+    knameEl.value=state.name||'';namesEl.value=state.names==null?'':state.names;vsel=[];renderVerlauf();
     applySize();
   }
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -487,7 +520,30 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     room.classList.toggle('zeigNr',!v.hidden);
     if(!v.hidden){renderVerlauf();v.scrollIntoView({block:'nearest'});}
   });
-  document.getElementById('vclear').addEventListener('click',function(){state.history=[];save();renderVerlauf();say('Verlauf geleert.');});
+  document.getElementById('vall').addEventListener('click',function(){
+    var h=state.history||[];
+    vsel=(h.length&&vsel.length===h.length)?[]:h.slice();
+    renderVerlauf();
+  });
+  function vdisarm(){clearTimeout(varm);varm=null;document.getElementById('vdel').textContent='Auswahl löschen';}
+  document.getElementById('vdel').addEventListener('click',function(){
+    if(!vsel.length){say('Wähle zuerst Einträge im Verlauf aus.');return;}
+    if(!varm){this.textContent='Wirklich löschen?';varm=setTimeout(vdisarm,3000);return;}
+    vdisarm();
+    var n=vsel.length;
+    state.history=(state.history||[]).filter(function(e){return vsel.indexOf(e)<0;});
+    vsel=[];save();renderVerlauf();
+    say(n+(n===1?' Eintrag':' Einträge')+' gelöscht.');
+  });
+  document.getElementById('vpdfsel').addEventListener('click',function(){
+    if(!vsel.length){say('Wähle zuerst Einträge im Verlauf aus.');return;}
+    makePdf((state.history||[]).filter(function(e){return vsel.indexOf(e)>=0;}));
+  });
+  document.getElementById('vpdfall').addEventListener('click',function(){
+    var h=state.history||[];
+    if(!h.length){say('Der Verlauf ist noch leer.');return;}
+    makePdf(h);
+  });
   document.getElementById('pdfbtn').addEventListener('click',function(){makePdf(snap(''));});
   document.getElementById('fbsend').addEventListener('click',function(){
     var btn=this,st=document.getElementById('fbstatus');
