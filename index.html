@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sitzplan-Auslosung</title>
+<script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <style>
 :root{--bg:#eef1ee;--ink:#1c2a24;--muted:#5d6b64;--card:#fff;--line:#cdd6d0;--board:#25443a;--chalk:#f4f1e6;--accent:#25443a;--accent-ink:#fff;--desk:#fbf7ee;--desk-edge:#c8a876;--pult:#dcc59a;--pult-edge:#9c7a3c;--sel:#e0a200;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--ink:#e7eee9;--muted:#9aa8a0;--card:#1b2420;--line:#33423a;--board:#1d3a31;--chalk:#eae6d6;--accent:#8fd0b0;--accent-ink:#10231b;--desk:#2a332d;--desk-edge:#8a7350;--pult:#5a4a30;--pult-edge:#b8975a;--sel:#f2c94c;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#121815;--ink:#e7eee9;--muted:#9aa8a0;--card:#1b2420;--line:#33423a;--board:#1d3a31;--chalk:#eae6d6;--accent:#8fd0b0;--accent-ink:#10231b;--desk:#2a332d;--desk-edge:#8a7350;--pult:#5a4a30;--pult-edge:#b8975a;--sel:#f2c94c;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}
-h1{font-size:1.5rem;margin:0 0 4px}
+main{max-width:720px;margin:0 auto;padding:16px;position:relative}
+h1{font-size:1.5rem;margin:0 0 4px;padding-right:56px}
 .sub{color:var(--muted);margin:0 0 14px}
 label{display:block;font-weight:600;margin-bottom:4px}
 textarea{width:100%;box-sizing:border-box;min-height:96px;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;resize:vertical}
@@ -35,7 +36,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 .item.pult{--fill:var(--pult);--edge:var(--pult-edge)}
 .platte{position:absolute;inset:0;box-sizing:border-box;background:var(--fill);border:max(1px,calc(2px*var(--z,1))) solid var(--edge);border-bottom-width:max(2px,calc(6px*var(--z,1)));border-radius:calc(8px*var(--z,1));transition:transform .15s ease}
 .item.sel .platte{outline:3px solid var(--sel);outline-offset:1px}
-.label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80px;padding:1px 4px;border-radius:4px;background:var(--fill);color:var(--ink);font-size:inherit;line-height:1.15;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:80px;padding:1px 4px;border-radius:4px;background:var(--fill);color:var(--ink);font-size:inherit;line-height:1.15;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 .item.leer .label{color:var(--muted)}
 .radwrap{position:absolute;left:50%;top:50%;width:calc(46px*var(--z,1));height:calc(46px*var(--z,1));transform:translate(-50%,-50%);pointer-events:none}
 .rad{width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:max(1px,calc(2px*var(--z,1))) solid var(--ink);background:conic-gradient(var(--accent) 0 60deg,var(--sel) 60deg 120deg,var(--desk-edge) 120deg 180deg,var(--accent) 180deg 240deg,var(--sel) 240deg 300deg,var(--desk-edge) 300deg 360deg)}
@@ -51,6 +52,12 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 .fb .hp{position:absolute;left:-9999px;opacity:0}
 .fb .hint{color:var(--muted);font-size:.85rem;margin:2px 0 8px}
 .stepper{display:inline-flex;align-items:center;gap:6px}
+.themesw{position:absolute;top:4px;right:6px;padding:12px 10px;background:none;border:0;border-radius:10px;cursor:pointer;opacity:.75}
+.themesw:hover,.themesw:focus-visible{opacity:1}
+.themesw .trk{display:block;width:30px;height:16px;border-radius:8px;background:var(--line);position:relative}
+.themesw .knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.themesw[aria-checked="true"] .knob{transform:translateX(14px)}
+@media (prefers-reduced-motion:reduce){.themesw .knob{transition:none}}
 .stepper span{min-width:5.5em;text-align:center;font-weight:600}
 .vl{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;margin:6px 0 12px;max-height:50vh;overflow:auto}
 .ve{padding:8px 0;border-top:1px solid var(--line)}
@@ -67,6 +74,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 </head>
 <body>
 <main>
+  <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
   <h1>Sitzplan-Auslosung</h1>
   <p class="sub">Namen eintragen, Tische mit dem Finger verschieben, dann auslosen.</p>
 
@@ -545,6 +553,21 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     makePdf(h);
   });
   document.getElementById('pdfbtn').addEventListener('click',function(){makePdf(snap(''));});
+  function effTheme(){
+    var t=store.theme;if(t==='light'||t==='dark')return t;
+    return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  }
+  function applyTheme(){
+    var t=store.theme,root=document.documentElement;
+    if(t==='light'||t==='dark')root.setAttribute('data-theme',t);else root.removeAttribute('data-theme');
+    document.getElementById('themesw').setAttribute('aria-checked',String(effTheme()==='dark'));
+  }
+  document.getElementById('themesw').addEventListener('click',function(){
+    store.theme=effTheme()==='dark'?'light':'dark';save();applyTheme();
+  });
+  var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+  if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
+  applyTheme();
   document.getElementById('fbsend').addEventListener('click',function(){
     var btn=this,st=document.getElementById('fbstatus');
     var txt=document.getElementById('fbtext').value.trim();
