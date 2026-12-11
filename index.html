@@ -15,7 +15,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px;position:relative}
-h1{font-size:1.5rem;margin:0 0 4px;padding-right:56px}
+h1{font-size:1.5rem;margin:0 0 4px;padding-right:100px}
 .sub{color:var(--muted);margin:0 0 14px}
 label{display:block;font-weight:600;margin-bottom:4px}
 textarea{width:100%;box-sizing:border-box;min-height:96px;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;resize:vertical}
@@ -74,6 +74,23 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 .raum.zeigNr .nrn{display:block}
 .item.gesperrt .platte{border-style:dashed;opacity:.5}
 .label.fr{color:var(--muted)}
+.tourbtn{position:absolute;top:4px;right:58px;padding:12px 8px;background:none;border:0;border-radius:10px;cursor:pointer;opacity:.75}
+.tourbtn:hover,.tourbtn:focus-visible{opacity:1}
+.tourbtn span{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--muted);border-radius:50%;color:var(--muted);font:700 .75rem/1 ui-rounded,system-ui,sans-serif}
+#tour[hidden]{display:none}
+#tour{position:fixed;inset:0;z-index:100;touch-action:none}
+#tsvg{position:absolute;inset:0;width:100%;height:100%}
+#tdim{fill:rgba(0,0,0,.62);fill-rule:evenodd}
+#tring{fill:none;stroke:var(--sel);stroke-width:2}
+.tour-card{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden}
+.tour-head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tour-head button{padding:8px 12px}
+.tour-head button:disabled{opacity:.4}
+#tstep{flex:1;text-align:center;font-weight:600;color:var(--muted);font-size:.9rem}
+.tour-body{padding:12px 14px 14px}
+.tour-body strong{display:block;margin-bottom:4px;font-size:1.05rem}
+.tour-body p{margin:0}
+body.tourOn{padding-bottom:320px}
 .item.doppel .platte::after{content:"";position:absolute;left:50%;top:calc(6px*var(--z,1));bottom:calc(10px*var(--z,1));border-left:max(1px,calc(2px*var(--z,1))) solid var(--edge)}
 @media (prefers-reduced-motion:reduce){.platte{transition:none}.label.pop{animation:none}}
 </style>
@@ -81,6 +98,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 <body>
 <main>
   <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
+  <button id="tourbtn" class="tourbtn" aria-label="Kurzanleitung starten" title="Kurzanleitung"><span>i</span></button>
   <h1>Sitzplan-Auslosung</h1>
   <p class="sub">Namen eintragen, Tische mit dem Finger verschieben, dann auslosen.</p>
 
@@ -107,6 +125,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     <button id="addPult">Pult hinzufügen</button>
     <button id="fill">Tische für alle Namen</button>
     <button id="skip" hidden>Überspringen</button>
+  </div>
+  <div class="lbl">Aufstellung</div>
+  <div class="row" style="margin-top:4px">
+    <select id="vorlage" aria-label="Vorlage für die Aufstellung"><option value="">Vorlage wählen …</option></select>
+    <button id="vapply">Anwenden</button>
   </div>
   <div class="lbl">Ablauf der Auslosung</div>
   <div class="seg" id="modus" role="group" aria-label="Ablauf der Auslosung">
@@ -161,6 +184,18 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     <div id="fbstatus" class="sub" aria-live="polite"></div>
   </details>
 </main>
+<div id="tour" hidden>
+  <svg id="tsvg" aria-hidden="true"><path id="tdim"></path><path id="tring"></path></svg>
+  <div class="tour-card" role="dialog" aria-label="Kurzanleitung">
+    <div class="tour-head">
+      <button id="tback">Zurück</button>
+      <span id="tstep"></span>
+      <button id="tnext" class="primary">Weiter</button>
+      <button id="tclose" aria-label="Tour beenden">✕</button>
+    </div>
+    <div class="tour-body"><strong id="ttitle"></strong><p id="ttext"></p></div>
+  </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -198,6 +233,145 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
   function openTables(){return state.tables.filter(function(t){return t.type!=='pult'&&!t.leer;});}
   function freeSeats(){return openTables().reduce(function(n,t){return n+(t.type==='doppel'?2:1);},0);}
   function named(){return state.tables.filter(function(t){return t.type!=='pult'&&(t.name||t.name2);});}
+  var VORL=[['reihen','Reihen mit Einzeltischen'],['doppel','Reihen mit Doppeltischen'],['gruppen','Gruppentische mit je 4'],['u','U-Form'],['kreis','Kreis'],['fisch','Fischgräte']];
+  function tplLayout(key,n,W,H){
+    var tw=88,th=56,dw=176,gx=96,gy=64,m=12,it=[],needH,need=n;
+    var y0=m+th+22+th/2;
+    it.push({type:'pult',x:W/2,y:m+th/2,rot:0});
+    needH=y0+th/2+m;
+    function grid(cnt,cols,cw,gap,type){
+      var rows=Math.ceil(cnt/cols),width=cols*gap-(gap-cw),x0=(W-width)/2+cw/2;
+      for(var i=0;i<cnt;i++)it.push({type:type,x:x0+(i%cols)*gap,y:y0+Math.floor(i/cols)*gy,rot:0});
+      needH=y0+(rows-1)*gy+th/2+m;
+    }
+    if(key==='reihen')grid(n,Math.min(6,Math.max(1,Math.floor((W-2*m+8)/gx))),tw,gx,'tisch');
+    else if(key==='doppel'){need=Math.ceil(n/2)*2;grid(Math.ceil(n/2),Math.min(3,Math.max(1,Math.floor((W-2*m+16)/(dw+16)))),dw,dw+16,'doppel');}
+    else if(key==='gruppen'){
+      var iw=2*gx-8,ih=2*gy-8,gix=34,giy=26,icols=Math.min(3,Math.max(1,Math.floor((W-2*m+gix)/(iw+gix)))),isl=Math.ceil(n/4);
+      var xs0=(W-(icols*iw+(icols-1)*gix))/2;
+      for(var k=0;k<isl;k++){
+        var ox=xs0+(k%icols)*(iw+gix),oy=y0-th/2+Math.floor(k/icols)*(ih+giy);
+        for(var j=0;j<4&&k*4+j<n;j++)it.push({type:'tisch',x:ox+tw/2+(j%2)*gx,y:oy+th/2+Math.floor(j/2)*gy,rot:0});
+      }
+      needH=y0-th/2+Math.ceil(isl/icols)*(ih+giy)-giy+m;
+    }
+    else if(key==='u'){
+      var sideC=m+th/2,gs=92,yT=y0-th/2+tw/2;
+      var kMax=Math.max(1,Math.floor((H-th/2-m-yT-tw/2-10-th/2)/gs)+1);
+      var mBmax=n<4?n:Math.max(2,Math.min(n-2,Math.floor((W-2*(m+th)-2*m+8)/gx)));
+      var mB=n<4?n:Math.min(mBmax,Math.max(3,Math.ceil(n/3)));
+      if(n>=4&&Math.ceil((n-mB)/2)>kMax)mB=Math.max(2,Math.min(mBmax,n-2*kMax));
+      var rest=Math.max(0,n-mB),kL=Math.min(kMax,Math.ceil(rest/2)),kR=Math.min(kMax,Math.floor(rest/2)),kk=Math.max(kL,kR,1);
+      var halfB=mB*gx/2-4,xl=Math.max(sideC,W/2-halfB-th/2-8),xr=Math.min(W-sideC,W/2+halfB+th/2+8);
+      for(var a=0;a<kL;a++)it.push({type:'tisch',x:xl,y:yT+a*gs,rot:90});
+      for(var b=0;b<kR;b++)it.push({type:'tisch',x:xr,y:yT+b*gs,rot:-90});
+      var yB=yT+(kk-1)*gs+tw/2+10+th/2;
+      for(var c=0;c<mB;c++)it.push({type:'tisch',x:W/2+(c-(mB-1)/2)*gx,y:yB,rot:0});
+      needH=yB+th/2+m;
+    }
+    else if(key==='kreis'){
+      var ryMax=(H-y0-th/2-m)/2,rxMax=W/2-tw/2-m;
+      var RX=Math.max(40,Math.min(rxMax,1.5*ryMax)),RY=Math.max(40,Math.min(ryMax,1.5*RX));
+      var per=function(p1,q1){return Math.PI*(3*(p1+q1)-Math.sqrt((3*p1+q1)*(p1+3*q1)));};
+      var fitS=null;
+      for(var s0=0.3;s0<=1.0001;s0+=0.02){if(per(s0*RX-th/2,s0*RY-th/2)>=n*(tw+6)){fitS=s0;break;}}
+      var rx=(fitS||1)*RX,ry=(fitS||1)*RY;
+      var cnt=fitS?n:Math.max(2,Math.floor(per(rx-th/2,ry-th/2)/(tw+6)));
+      var cyc=y0+ry,N=720,exs=[],eys=[],cum=[0];
+      for(var q=0;q<=N;q++){
+        var u=-Math.PI/2+q*2*Math.PI/N;exs.push(rx*Math.cos(u));eys.push(ry*Math.sin(u));
+        if(q>0)cum.push(cum[q-1]+Math.hypot(exs[q]-exs[q-1],eys[q]-eys[q-1]));
+      }
+      var tot=cum[N],qq=0;
+      for(var e=0;e<cnt;e++){
+        var Ls=e/cnt*tot;while(qq<N-1&&cum[qq+1]<Ls)qq++;
+        var fr=(Ls-cum[qq])/Math.max(1e-6,cum[qq+1]-cum[qq]);
+        var px=exs[qq]+(exs[qq+1]-exs[qq])*fr,py=eys[qq]+(eys[qq+1]-eys[qq])*fr;
+        var ang=Math.atan2(py/(ry*ry),px/(rx*rx))*180/Math.PI;
+        it.push({type:'tisch',x:W/2+px,y:cyc+py,rot:ang-90});
+      }
+      needH=cyc+ry+th/2+m;
+    }
+    else if(key==='fisch'){
+      var cpb=W>=500?2:1,gF=108,rF=80,aisle=44,perRow=2*cpb,rowsF=Math.ceil(n/perRow);
+      for(var f=0;f<n;f++){
+        var row=Math.floor(f/perRow),pos=f%perRow,left=pos<cpb,cc=left?pos:pos-cpb;
+        var fx=left?W/2-aisle/2-gF/2-cc*gF:W/2+aisle/2+gF/2+cc*gF;
+        it.push({type:'tisch',x:fx,y:y0+row*rF,rot:left?25:-25});
+      }
+      needH=y0+(rowsF-1)*rF+46+m;
+    }
+    var placed=it.reduce(function(a,o){return a+(o.type==='pult'?0:(o.type==='doppel'?2:1));},0);
+    return {items:it,needH:needH,placed:placed,need:need};
+  }
+  function applyVorlage(key){
+    var n=Math.max(2,names().length||freeSeats()||20);
+    var wrapW=document.querySelector('.raumwrap').clientWidth,i=state.size||0,res,W,H;
+    for(;;){
+      W=wrapW*SIZES[i].w-4;H=SIZES[i].h;
+      res=tplLayout(key,n,W,H);
+      if((res.needH<=H&&res.placed>=res.need)||i>=SIZES.length-1)break;
+      i++;
+    }
+    var wasSize=state.size||0,fits=res.needH<=H&&res.placed>=res.need,label=key;
+    VORL.forEach(function(v){if(v[0]===key)label=v[1];});
+    state.size=i;
+    state.tables=res.items.map(function(o){return {id:uid(),type:o.type,cx:o.x/W,cy:o.y/H,rot:o.rot,name:o.type==='pult'?'Pult':'',name2:''};});
+    selected=null;save();applySize();
+    var nm=['Klein','Mittel','Groß','Sehr groß'];
+    say('Vorlage „'+label+'“ angelegt ('+res.placed+' Plätze).'+(i>wasSize?' Das Feld ist auf „'+nm[i]+'“ gewachsen, damit alles passt.':'')+(fits?'':(res.placed<res.need?' Es passen nur '+res.placed+' von '+res.need+' Plätzen in diese Aufstellung. Nimm dafür eine andere Vorlage.':' Es passt nicht ganz aufs Feld.')));
+  }
+  var TOUR=[
+    {sel:['h1'],t:'Willkommen bei Neuland',x:'Hier lost du Sitzplätze aus. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
+    {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Die Seite öffnet sich so, wie dein Gerät eingestellt ist. Mit dem Schalter wechselst du. Stellst du ihn wieder passend zum Gerät, ist es wieder automatisch. Das i startet diese Tour.'},
+    {sel:['#klasse','#kneu','#kname','#kdel'],t:'Klassen',x:'Jede Klasse hat ihren eigenen Sitzplan. Wähl eine Klasse, lege eine neue an und gib ihr darunter einen Namen.'},
+    {sel:['#names','#count'],t:'Namen',x:'Ein Name pro Zeile. Zwei Namen mit + dazwischen, zum Beispiel „Anna + Tom“, kommen auf einen Doppeltisch. Darunter siehst du, wie viele Namen und Plätze es gibt.'},
+    {sel:['#draw','.stepper'],t:'Auslosen',x:'Verteilt die Namen auf die Tische. Mit − und + stellst du ein, wie viele Runden hintereinander gelost werden.'},
+    {sel:['#add','#addDoppel','#addPult','#fill'],t:'Tische',x:'Hier fügst du Tische, Doppeltische oder ein Pult hinzu. „Tische für alle Namen“ legt automatisch genug Tische an.'},
+    {sel:['#vorlage','#vapply'],t:'Vorlagen',x:'Wähl eine fertige Aufstellung wie Reihen, U-Form oder Kreis. Die Vorlage ersetzt deine Tische und macht das Feld bei Bedarf größer.'},
+    {sel:['#modus'],t:'Ablauf der Auslosung',x:'„Sofort“ zeigt die Namen direkt. Bei „Alle Räder“ dreht sich auf jedem Tisch ein Rad, bei „Rad für Rad“ drehen sie nacheinander.'},
+    {sel:['#sizes','#zoom'],t:'Feldgröße und Zoom',x:'Für große Klassen wählst du ein größeres Feld. Mit dem Zoom machst du alles kleiner, damit du mehr siehst.'},
+    {sel:['#feld'],t:'Das Feld',x:'Verschieb die Tische mit dem Finger. Wenn du einen Tisch antippst, wird er ausgewählt.'},
+    {sel:['#auswahl','.item.sel'],needSel:true,t:'Tisch bearbeiten',x:'Bei einem ausgewählten Tisch kannst du ihn drehen, leer lassen oder entfernen. Leer gelassene Tische bleiben beim Auslosen frei.'},
+    {sel:['#vbtn','#pdfbtn'],t:'Verlauf und PDF',x:'Im Verlauf stehen alle Auslosungen. Dort wählst du Runden aus, löschst sie oder machst ein PDF. „Als PDF“ speichert den aktuellen Plan.'},
+    {sel:['#fb'],t:'Feedback',x:'Schreib mir, was dir gefällt, was fehlt oder was nervt.'}
+  ];
+  var tourI=-1,tourSel=false;
+  function tourEls(st){return st.sel.map(function(q){return document.querySelector(q);}).filter(Boolean);}
+  function tourDraw(){
+    if(tourI<0)return;
+    var W=window.innerWidth,H=window.innerHeight,pad=6,rr=10,d='M0 0H'+W+'V'+H+'H0Z',ring='';
+    tourEls(TOUR[tourI]).forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(!r.width&&!r.height)return;
+      var x=r.left-pad,y=r.top-pad,w=r.width+2*pad,h=r.height+2*pad;
+      var q='M'+(x+rr)+' '+y+'H'+(x+w-rr)+'A'+rr+' '+rr+' 0 0 1 '+(x+w)+' '+(y+rr)+'V'+(y+h-rr)+'A'+rr+' '+rr+' 0 0 1 '+(x+w-rr)+' '+(y+h)+'H'+(x+rr)+'A'+rr+' '+rr+' 0 0 1 '+x+' '+(y+h-rr)+'V'+(y+rr)+'A'+rr+' '+rr+' 0 0 1 '+(x+rr)+' '+y+'Z';
+      d+=q;ring+=q;
+    });
+    document.getElementById('tdim').setAttribute('d',d);
+    document.getElementById('tring').setAttribute('d',ring);
+  }
+  function tourShow(i){
+    tourI=Math.max(0,Math.min(TOUR.length-1,i));
+    var st=TOUR[tourI];
+    if(st.needSel){
+      var t0=state.tables.filter(function(x){return x.type!=='pult';})[0];
+      if(t0){selected=t0.id;tourSel=true;syncSel();}
+    }else if(tourSel){tourSel=false;select(null);}
+    var els=tourEls(st);
+    if(els[0]){els[0].scrollIntoView({block:'start'});window.scrollBy(0,-72);}
+    document.getElementById('ttitle').textContent=st.t;
+    document.getElementById('ttext').textContent=st.x;
+    document.getElementById('tstep').textContent=(tourI+1)+' von '+TOUR.length;
+    document.getElementById('tback').disabled=tourI===0;
+    document.getElementById('tnext').textContent=tourI===TOUR.length-1?'Fertig':'Weiter';
+    tourDraw();
+  }
+  function tourOpen(){document.getElementById('tour').hidden=false;document.body.classList.add('tourOn');tourShow(0);}
+  function tourClose(){
+    document.getElementById('tour').hidden=true;document.body.classList.remove('tourOn');tourI=-1;
+    if(tourSel){tourSel=false;select(null);}
+  }
   function assignRound(P){
     var tabs=openTables();
     state.tables.forEach(function(t){if(t.type!=='pult'){t.name='';t.name2='';}});
@@ -510,6 +684,27 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     t.cx=s.cx;t.cy=s.cy;
     state.tables.push(t);selected=t.id;save();render();say('Pult hinzugefügt.');
   });
+  VORL.forEach(function(v){var o=document.createElement('option');o.value=v[0];o.textContent=v[1];document.getElementById('vorlage').appendChild(o);});
+  var tplArm=null;
+  document.getElementById('vapply').addEventListener('click',function(){
+    var key=document.getElementById('vorlage').value,b=this;
+    if(!key){say('Wähl zuerst eine Vorlage aus.');return;}
+    if(!tplArm){b.textContent='Wirklich ersetzen?';tplArm=setTimeout(function(){tplArm=null;b.textContent='Anwenden';},3000);return;}
+    clearTimeout(tplArm);tplArm=null;b.textContent='Anwenden';
+    stopAll();applyVorlage(key);
+  });
+  document.getElementById('tourbtn').addEventListener('click',tourOpen);
+  document.getElementById('tnext').addEventListener('click',function(){if(tourI>=TOUR.length-1)tourClose();else tourShow(tourI+1);});
+  document.getElementById('tback').addEventListener('click',function(){if(tourI>0)tourShow(tourI-1);});
+  document.getElementById('tclose').addEventListener('click',tourClose);
+  window.addEventListener('scroll',tourDraw,{passive:true});
+  window.addEventListener('resize',tourDraw);
+  document.addEventListener('keydown',function(e){
+    if(tourI<0)return;
+    if(e.key==='Escape')tourClose();
+    else if(e.key==='ArrowRight')document.getElementById('tnext').click();
+    else if(e.key==='ArrowLeft')document.getElementById('tback').click();
+  });
   document.getElementById('addDoppel').addEventListener('click',function(){
     var t={id:uid(),type:'doppel',cx:0.5,cy:0.5,rot:0,name:'',name2:''},s=freeSpot(t);
     if(!s){say('Das Feld ist voll. Wähl ein größeres Feld.');return;}
@@ -624,7 +819,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
     document.getElementById('themesw').setAttribute('aria-checked',String(effTheme()==='dark'));
   }
   document.getElementById('themesw').addEventListener('click',function(){
-    store.theme=effTheme()==='dark'?'light':'dark';save();applyTheme();
+    var nx=effTheme()==='dark'?'light':'dark',sys=(mq&&mq.matches)?'dark':'light';
+    store.theme=(nx===sys)?'auto':nx;save();applyTheme();
+    say(store.theme==='auto'?'Die Seite folgt wieder deinem Gerät.':(nx==='dark'?'Dunkelmodus.':'Heller Modus.'));
   });
   var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
