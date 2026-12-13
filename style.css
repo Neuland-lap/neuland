@@ -82,3 +82,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 body.tourOn{padding-bottom:320px}
 .item.doppel .platte::after{content:"";position:absolute;left:50%;top:calc(6px*var(--z,1));bottom:calc(10px*var(--z,1));border-left:max(1px,calc(2px*var(--z,1))) solid var(--edge)}
 @media (prefers-reduced-motion:reduce){.platte{transition:none}.label.pop{animation:none}}
+.kontobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted)}
+.klink{background:none;border:0;padding:8px 4px;color:var(--accent);text-decoration:underline;font-weight:600}
+.kpanel{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:12px;margin:0 0 14px}
+.kpanel input[type=text],.kpanel input[type=email],.kpanel input[type=password]{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;font:inherit;padding:10px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+.kpanel input[hidden],.kpanel button[hidden]{display:none}
+.kpanel input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
