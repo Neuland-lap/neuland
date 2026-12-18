@@ -88,3 +88,15 @@ body.tourOn{padding-bottom:320px}
 .kpanel input[type=text],.kpanel input[type=email],.kpanel input[type=password]{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;font:inherit;padding:10px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px}
 .kpanel input[hidden],.kpanel button[hidden]{display:none}
 .kpanel input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.zurueck{display:inline-block;margin:0 0 2px;padding:8px 0;color:var(--accent);font-weight:600;text-decoration:underline}
+.start h1{padding-right:0}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.kachel{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
+a.kachel:hover{border-color:var(--accent)}
+a.kachel:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.kicon{font-size:2rem;line-height:1;margin-bottom:4px}
+.kt{font-weight:700;font-size:1.1rem}
+.kx{color:var(--muted)}
+.kachel.bald{border-style:dashed}
+.kachel.bald .kt{color:var(--muted)}
+.kbadge{position:absolute;top:12px;right:12px;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
