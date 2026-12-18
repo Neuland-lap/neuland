@@ -14,10 +14,11 @@
     return {tables:t,names:''};
   }
   function load(){
-    try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.classes)&&s.classes.length)return s;if(s&&Array.isArray(s.tables)){s.id=uid();s.name='Klasse 1';return {classes:[s],current:s.id};}}catch(e){}
+    var th=null;
+    try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&(s.theme==='light'||s.theme==='dark'||s.theme==='auto'))th=s.theme;if(s&&Array.isArray(s.classes)&&s.classes.length)return s;if(s&&Array.isArray(s.tables)){s.id=uid();s.name='Klasse 1';return {classes:[s],current:s.id};}}catch(e){}
     var c=newClass('Klasse 1');
     try{var o=JSON.parse(localStorage.getItem('sitzplan-v1'));if(o&&o.names)c.names=o.names;}catch(e){}
-    return {classes:[c],current:c.id};
+    var r={classes:[c],current:c.id};if(th)r.theme=th;return r;
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify(store));return true;}catch(e){return false;}}
   function newClass(name){var d=defaults();return {id:uid(),name:name,tables:d.tables,names:'',size:0,zoom:100};}

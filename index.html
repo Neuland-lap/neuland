@@ -8,10 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Neuland</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main class="start">
+  <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
   <h1>Neuland</h1>
   <p class="sub">Kleine Werkzeuge für den Alltag. Such dir eins aus.</p>
   <nav class="kacheln" aria-label="Werkzeuge">
@@ -20,19 +21,10 @@
       <span class="kt">Sitzplan-Auslosung</span>
       <span class="kx">Namen eintragen, Tische verschieben, Plätze auslosen.</span>
     </a>
-    <div class="kachel bald">
-      <span class="kbadge">Bald</span>
-      <span class="kicon" aria-hidden="true">🎲</span>
-      <span class="kt">Zufallsgenerator</span>
-      <span class="kx">Für alles, was du auslosen willst.</span>
-    </div>
-    <div class="kachel bald">
-      <span class="kbadge">Bald</span>
-      <span class="kicon" aria-hidden="true">⚡️</span>
-      <span class="kt">Kurzbefehle</span>
-      <span class="kx">Fertige Kurzbefehle zum Herunterladen, mit Beschreibung.</span>
-    </div>
+    <div class="kachel zu" role="img" aria-label="Noch verschlossen"><span class="schloss" aria-hidden="true">🔒</span></div>
+    <div class="kachel zu" role="img" aria-label="Noch verschlossen"><span class="schloss" aria-hidden="true">🔒</span></div>
   </nav>
 </main>
+<script src="start.js?v=1"></script>
 </body>
 </html>
