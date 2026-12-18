@@ -134,7 +134,6 @@
     {sel:['#feld'],t:'Das Feld',x:'Verschieb die Tische mit dem Finger. Wenn du einen Tisch antippst, wird er ausgewählt.'},
     {sel:['#auswahl','.item.sel'],needSel:true,t:'Tisch bearbeiten',x:'Bei einem ausgewählten Tisch kannst du ihn drehen, leer lassen oder entfernen. Leer gelassene Tische bleiben beim Auslosen frei.'},
     {sel:['#vbtn','#pdfbtn'],t:'Verlauf und PDF',x:'Im Verlauf stehen alle Auslosungen. Dort wählst du Runden aus, löschst sie oder machst ein PDF. „Als PDF“ speichert den aktuellen Plan.'},
-    {sel:['#kontobar'],t:'Konto',x:'Du kannst Neuland als Gast nutzen, ohne Konto. Mit einem Konto, gerade nur für Tester, kommt später die Cloud-Speicherung dazu, damit deine Klassen auf allen Geräten da sind.'},
     {sel:['#sicherung'],t:'Sichern',x:'Hier speicherst du alle Klassen und Pläne als Datei, zum Beispiel in der Dateien-App. Mit „Sicherung laden“ holst du sie zurück, auch auf einem anderen Gerät. Dabei wird nichts gelöscht, es kommt nur dazu.'},
     {sel:['#fb'],t:'Feedback',x:'Schreib mir, was dir gefällt, was fehlt oder was nervt.'}
   ];

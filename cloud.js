@@ -27,7 +27,7 @@
   }
 
   // Wohin Links aus E-Mails zurückführen (muss in Supabase als Redirect URL erlaubt sein)
-  var BACK=location.origin+location.pathname;
+  var BACK=location.origin+location.pathname.replace(/index\.html$/,'');
 
   function say(m){stat.textContent=m||'';}
   function name(){
