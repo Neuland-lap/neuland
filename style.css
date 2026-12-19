@@ -100,3 +100,11 @@ a.kachel:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .schloss{font-size:2.4rem;line-height:1;opacity:.6;animation:schimmer 3.2s ease-in-out infinite}
 @keyframes schimmer{0%,100%{opacity:.45}50%{opacity:.85}}
 @media (prefers-reduced-motion:reduce){.schloss{animation:none}}
+.fuss{margin:20px 0 8px;text-align:center;color:var(--muted);font-size:.9rem}
+.fuss a{display:inline-block;padding:8px 6px;color:var(--muted)}
+.recht h2{font-size:1.1rem;margin:22px 0 6px}
+.recht p,.recht li{margin:0 0 8px}
+.recht ul{padding-left:20px;margin:0 0 8px}
+.recht a{color:var(--accent)}
+.recht .stand{color:var(--muted);font-size:.85rem;margin:0 0 4px}
+.vsub a,.hint a{color:var(--accent)}

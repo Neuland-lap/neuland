@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Neuland</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main class="start">
@@ -31,7 +31,7 @@
       <div class="row" style="margin:4px 0 0"><button type="submit" class="primary" id="ksubmit">Anmelden</button><button type="button" id="kforgot" class="klink">Passwort vergessen?</button></div>
     </form>
     <div id="kstatus" class="sub" style="margin:8px 0 0" aria-live="polite"></div>
-    <div id="khint" class="vsub" style="margin-top:6px">Die Registrierung ist gerade nur für Tester offen. Als Gast kannst du alles wie bisher nutzen.</div>
+    <div id="khint" class="vsub" style="margin-top:6px">Die Registrierung ist gerade nur für Tester offen. Als Gast kannst du alles wie bisher nutzen. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</div>
   </section>
   <nav class="kacheln" aria-label="Werkzeuge">
     <a class="kachel" href="sitzplan.html">
@@ -42,6 +42,7 @@
     <div class="kachel zu" aria-hidden="true"><span class="schloss" aria-hidden="true">🔒</span></div>
     <div class="kachel zu" aria-hidden="true"><span class="schloss" aria-hidden="true">🔒</span></div>
   </nav>
+  <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
 <script src="start.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>

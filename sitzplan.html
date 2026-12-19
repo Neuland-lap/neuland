@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Sitzplan-Auslosung</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main>
@@ -105,9 +105,10 @@
     <input id="fbwho" type="text" maxlength="120" placeholder="Name oder E-Mail (freiwillig, wenn du eine Antwort willst)" aria-label="Name oder E-Mail, freiwillig">
     <input type="checkbox" id="fbbot" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="row"><button class="primary" id="fbsend">Absenden</button></div>
-    <div class="hint">Deine Nachricht wird über einen externen Dienst per E-Mail an mich weitergeleitet.</div>
+    <div class="hint">Deine Nachricht wird über einen externen Dienst per E-Mail an mich weitergeleitet. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</div>
     <div id="fbstatus" class="sub" aria-live="polite"></div>
   </details>
+  <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
 <div id="tour" hidden>
   <svg id="tsvg" aria-hidden="true"><path id="tdim"></path><path id="tring"></path></svg>
