@@ -28,13 +28,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline
 .item.pult{--fill:var(--pult);--edge:var(--pult-edge)}
 .platte{position:absolute;inset:0;box-sizing:border-box;background:var(--fill);border:max(1px,calc(2px*var(--z,1))) solid var(--edge);border-bottom-width:max(2px,calc(6px*var(--z,1)));border-radius:calc(8px*var(--z,1));transition:transform .15s ease}
 .item.sel .platte{outline:3px solid var(--sel);outline-offset:1px}
-.label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:80px;padding:1px 4px;border-radius:4px;background:var(--fill);color:var(--ink);font-size:inherit;line-height:1.15;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--lr,0deg));width:max-content;max-width:80px;padding:1px 4px;border-radius:4px;background:var(--fill);color:var(--ink);font-size:inherit;line-height:1.15;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 .item.leer .label{color:var(--muted)}
 .radwrap{position:absolute;left:50%;top:50%;width:calc(46px*var(--z,1));height:calc(46px*var(--z,1));transform:translate(-50%,-50%);pointer-events:none}
 .rad{width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:max(1px,calc(2px*var(--z,1))) solid var(--ink);background:conic-gradient(var(--accent) 0 60deg,var(--sel) 60deg 120deg,var(--desk-edge) 120deg 180deg,var(--accent) 180deg 240deg,var(--sel) 240deg 300deg,var(--desk-edge) 300deg 360deg)}
 .zeiger{position:absolute;left:50%;top:calc(-5px*var(--z,1));margin-left:calc(-4px*var(--z,1));border-left:calc(4px*var(--z,1)) solid transparent;border-right:calc(4px*var(--z,1)) solid transparent;border-top:calc(8px*var(--z,1)) solid var(--ink)}
 .item.dreh .label{visibility:hidden}
-@keyframes pop{0%{transform:translate(-50%,-50%) scale(.5)}60%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes pop{0%{transform:translate(-50%,-50%) rotate(var(--lr,0deg)) scale(.5)}60%{transform:translate(-50%,-50%) rotate(var(--lr,0deg)) scale(1.18)}100%{transform:translate(-50%,-50%) rotate(var(--lr,0deg)) scale(1)}}
 .label.pop{animation:pop .45s ease}
 .fb{margin:22px 0 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px 4px}
 .fb summary{cursor:pointer;font-weight:600;padding:12px 0}
@@ -108,3 +108,5 @@ a.kachel:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .recht a{color:var(--accent)}
 .recht .stand{color:var(--muted);font-size:.85rem;margin:0 0 4px}
 .vsub a,.hint a{color:var(--accent)}
+.label{transition:left .15s ease,top .15s ease,transform .15s ease}
+@media (prefers-reduced-motion:reduce){.label{transition:none}}

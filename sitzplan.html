@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Sitzplan-Auslosung</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main>
@@ -52,6 +52,11 @@
     <button data-m="0">Sofort</button>
     <button data-m="1">Alle Räder</button>
     <button data-m="2">Rad für Rad</button>
+  </div>
+  <div class="lbl">Schrift der Namen</div>
+  <div class="seg" id="schrift" role="group" aria-label="Schrift der Namen">
+    <button data-n="0">Gerade</button>
+    <button data-n="1">Mit Tisch gedreht</button>
   </div>
   <div class="lbl">Feldgröße</div>
   <div class="seg" id="sizes" role="group" aria-label="Feldgröße">
@@ -124,6 +129,6 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

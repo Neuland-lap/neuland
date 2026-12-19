@@ -26,9 +26,20 @@
   function zoom(){return (state.zoom||100)/100;}
   var wheels={}, queue=[], timers=[], animOn=false, seq=false, seqDur=1500;
   function mode(){return store.modus||0;}
-  function mkLabel(txt,left,muted){
+  function readable(r){r=((r%360)+360)%360;if(r>180)r-=360;if(r>90)r-=180;else if(r<=-90)r+=180;return r;}
+  function tilted(){return store.schrift===1;}
+  function labelGeom(l,t,side){
+    var z=zoom(),d=dims(t),a=t.rot*D2R,c=Math.cos(a),s=Math.sin(a),o=side*d.w/4,bw=side?d.w/2:d.w,tl=tilted();
+    l.dataset.side=side;
+    l.style.left=(d.w/2+o*c)+'px';l.style.top=(d.h/2+o*s)+'px';
+    var lim=tl?bw:Math.min(bw/Math.max(Math.abs(c),.001),d.h/Math.max(Math.abs(s),.001));
+    l.style.maxWidth=Math.max((tl?30:64)*z,Math.min(80*z,lim-6*z))+'px';
+    l.style.setProperty('--lr',tl?readable(t.rot)+'deg':'0deg');
+  }
+  function restyleLabels(el,t){Array.prototype.forEach.call(el.querySelectorAll('.label'),function(l){labelGeom(l,t,+l.dataset.side);});}
+  function mkLabel(txt,side,muted,t){
     var l=document.createElement('div');l.className='label'+(muted?' fr':'');
-    l.style.maxWidth=(80*zoom())+'px';if(left)l.style.left=left;l.textContent=txt;return l;
+    l.textContent=txt;labelGeom(l,t,side);return l;
   }
   function openTables(){return state.tables.filter(function(t){return t.type!=='pult'&&!t.leer;});}
   function freeSeats(){return openTables().reduce(function(n,t){return n+(t.type==='doppel'?2:1);},0);}
@@ -150,6 +161,7 @@
     {sel:['#add','#addDoppel','#addPult','#fill'],t:'Tische',x:'Hier fügst du Tische, Doppeltische oder ein Pult hinzu. „Tische für alle Namen“ legt automatisch genug Tische an.'},
     {sel:['#vorlage','#vapply'],t:'Vorlagen',x:'Wähl eine fertige Aufstellung wie Reihen, U-Form oder Kreis. Die Vorlage ersetzt deine Tische und macht das Feld bei Bedarf größer.'},
     {sel:['#modus'],t:'Ablauf der Auslosung',x:'„Sofort“ zeigt die Namen direkt. Bei „Alle Räder“ dreht sich auf jedem Tisch ein Rad, bei „Rad für Rad“ drehen sie nacheinander.'},
+    {sel:['#schrift'],t:'Schrift der Namen',x:'„Gerade“ schreibt die Namen immer waagerecht, auch auf gedrehten Tischen. „Mit Tisch gedreht“ dreht die Namen mit. Das gilt auch für das PDF.'},
     {sel:['#sizes','#zoom'],t:'Feldgröße und Zoom',x:'Für große Klassen wählst du ein größeres Feld. Mit dem Zoom machst du alles kleiner, damit du mehr siehst.'},
     {sel:['#feld'],t:'Das Feld',x:'Verschieb die Tische mit dem Finger. Wenn du einen Tisch antippst, wird er ausgewählt.'},
     {sel:['#auswahl','.item.sel'],needSel:true,t:'Tisch bearbeiten',x:'Bei einem ausgewählten Tisch kannst du ihn drehen, leer lassen oder entfernen. Leer gelassene Tische bleiben beim Auslosen frei.'},
@@ -324,14 +336,28 @@
         var fs=Math.max(5,Math.min(14,sl.w*0.2)),sx=cx+sl.o*c,sy=cy+sl.o*s;
         doc.setFontSize(fs);
         if(sl.e)doc.setTextColor(140,140,140);else doc.setTextColor(28,42,36);
-        var lines=doc.splitTextToSize(sl.t,Math.max(sl.w-3,4)).slice(0,2),lh=fs*0.3528*1.15;
-        lines.forEach(function(l,i){doc.text(l,sx,sy+(i-(lines.length-1)/2)*lh,{align:'center',baseline:'middle'});});
+        var tl=tilted(),tr=readable(it.rot),avail=(tl?sl.w:Math.min(sl.w/Math.max(Math.abs(c),.001),h/Math.max(Math.abs(s),.001)))-3;
+        var lines,lh,words=sl.t.split(/\s+/).filter(Boolean);
+        for(;;){
+          doc.setFontSize(fs);lines=doc.splitTextToSize(sl.t,Math.max(avail,4));
+          var intact=words.every(function(wd){return lines.some(function(L){return L.indexOf(wd)>=0;});});
+          if((lines.length<=2&&intact)||fs<=3.5)break;
+          fs-=0.5;
+        }
+        if(lines.length>2)lines=[lines[0],lines.slice(1).join(' ')];
+        lh=fs*0.3528*1.15;
+        lines.forEach(function(l,i){
+          var kk=(i-(lines.length-1)/2)*lh;
+          if(tl){var q=tr*Math.PI/180,cq=Math.cos(q),sq=Math.sin(q),cap=fs*0.3528*0.36,tw=doc.getTextWidth(l);doc.text(l,sx-kk*sq-cq*tw/2-sq*cap,sy+kk*cq-sq*tw/2+cq*cap,{angle:-tr});}
+          else doc.text(l,sx,sy+kk,{align:'center',baseline:'middle'});
+        });
       });
     });
     if(total>1){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120,120,120);doc.text('Seite '+(idx+1)+' von '+total,PW/2,PH-6,{align:'center'});}
   }
-  function makeWheel(rot,left){
-    var w=document.createElement('div');w.className='radwrap';if(left)w.style.left=left;
+  function makeWheel(rot,side,t){
+    var w=document.createElement('div');w.className='radwrap';
+    if(side){var d=dims(t),q=t.rot*D2R,o=side*d.w/4;w.style.left=(d.w/2+o*Math.cos(q))+'px';w.style.top=(d.h/2+o*Math.sin(q))+'px';}
     var r=document.createElement('div');r.className='rad';r.style.transform='rotate('+rot+'deg)';
     var z=document.createElement('div');z.className='zeiger';
     w.appendChild(r);w.appendChild(z);return w;
@@ -448,9 +474,9 @@
       el.dataset.id=t.id;
       el.style.width=d.w+'px';el.style.height=d.h+'px';el.style.setProperty('--z',zoom());el.style.fontSize=Math.max(8,13*zoom())+'px';
       var p=document.createElement('div');p.className='platte';p.style.transform='rotate('+t.rot+'deg)';
-      var labs=t.type==='pult'?[mkLabel('Pult','',false)]:(t.leer?[mkLabel('leer','',true)]:(t.type==='doppel'?[mkLabel(t.name||'frei','25%',!t.name),mkLabel(t.name2||'frei','75%',!t.name2)]:[mkLabel(t.name||'frei','',!t.name)]));
+      var labs=t.type==='pult'?[mkLabel('Pult',0,false,t)]:(t.leer?[mkLabel('leer',0,true,t)]:(t.type==='doppel'?[mkLabel(t.name||'frei',-1,!t.name,t),mkLabel(t.name2||'frei',1,!t.name2,t)]:[mkLabel(t.name||'frei',0,!t.name,t)]));
       el.appendChild(p);labs.forEach(function(l){el.appendChild(l);});
-      if(wheels[t.id]){el.classList.add('dreh');if(t.type==='doppel'){el.appendChild(makeWheel(wheels[t.id].rot,'25%'));el.appendChild(makeWheel(wheels[t.id].rot,'75%'));}else el.appendChild(makeWheel(wheels[t.id].rot));}
+      if(wheels[t.id]){el.classList.add('dreh');if(t.type==='doppel'){el.appendChild(makeWheel(wheels[t.id].rot,-1,t));el.appendChild(makeWheel(wheels[t.id].rot,1,t));}else el.appendChild(makeWheel(wheels[t.id].rot,0,t));}
       if(nm[t.id]){var nb=document.createElement('span');nb.className='nrn';nb.textContent=nm[t.id];el.appendChild(nb);}
       place(el,t);
       el.addEventListener('pointerdown',function(e){startDrag(e,t,el);});
@@ -486,7 +512,7 @@
     var c=center(t);t.cx=c.x/room.clientWidth;t.cy=c.y/room.clientHeight;
     var el=elFor(t.id);
     el.firstChild.style.transform='rotate('+t.rot+'deg)';
-    place(el,t);save();
+    place(el,t);restyleLabels(el,t);save();
   }
 
   room.addEventListener('pointerdown',function(){select(null);});
@@ -591,6 +617,13 @@
     say(['Die Namen erscheinen sofort auf den Tischen.','Auf jedem Tisch dreht sich ein Rad, alle gleichzeitig.','Jeder Tisch hat ein Rad, sie drehen nacheinander.'][store.modus]);
   });
   syncModus();
+  function syncSchrift(){Array.prototype.forEach.call(document.querySelectorAll('#schrift button'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.n===(store.schrift||0)));});}
+  document.getElementById('schrift').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    store.schrift=+b.dataset.n;save();syncSchrift();render();
+    say(store.schrift===1?'Die Namen drehen sich mit dem Tisch, auch im PDF.':'Die Namen stehen immer gerade, auch im PDF.');
+  });
+  syncSchrift();
   skipBtn.addEventListener('click',function(){
     var p=play;cancelPlay();
     Object.keys(wheels).forEach(finishWheel);endAnim();
