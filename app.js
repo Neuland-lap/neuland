@@ -33,9 +33,9 @@
   function openTables(){return state.tables.filter(function(t){return t.type!=='pult'&&!t.leer;});}
   function freeSeats(){return openTables().reduce(function(n,t){return n+(t.type==='doppel'?2:1);},0);}
   function named(){return state.tables.filter(function(t){return t.type!=='pult'&&(t.name||t.name2);});}
-  var VORL=[['reihen','Reihen mit Einzeltischen'],['doppel','Reihen mit Doppeltischen'],['gruppen','Gruppentische mit je 4'],['u','U-Form'],['kreis','Kreis'],['fisch','Fischgräte']];
+  var VORL=[['reihen','Reihen mit Einzeltischen'],['doppel','Reihen mit Doppeltischen'],['gruppen','Gruppentische mit je 4'],['u','U-Form'],['kreis','Kreis'],['fisch','Fischgräte'],['inseln','Fünf Gruppeninseln, Pult unten']];
   function tplLayout(key,n,W,H){
-    var tw=88,th=56,dw=176,gx=96,gy=64,m=12,it=[],needH,need=n;
+    var tw=88,th=56,dw=176,gx=96,gy=64,m=12,it=[],needH,need=n,needW=0,cap=0;
     var y0=m+th+22+th/2;
     it.push({type:'pult',x:W/2,y:m+th/2,rot:0});
     needH=y0+th/2+m;
@@ -92,6 +92,26 @@
       }
       needH=cyc+ry+th/2+m;
     }
+    else if(key==='inseln'){
+      var IA=180,IB=200,ICY=105,IBY=232,IPD=76,igx=92,igy=60;
+      var ISL=[[-IA,0,-37],[IA,0,37],[0,ICY,0],[-IB,IBY,-53],[IB,IBY,53]];
+      var hxy=function(d){var q=Math.abs(d)*D2R,cq=Math.cos(q),sq=Math.sin(q);return {x:(180*cq+116*sq)/2,y:(180*sq+116*cq)/2};};
+      var hTop=hxy(37).y,hBot=Math.max(hxy(53).y,IPD+th/2),wHalf=0,fx=1.5,fy;
+      ISL.forEach(function(o){var hx=hxy(o[2]).x;wHalf=Math.max(wHalf,Math.abs(o[0])+hx);if(o[0])fx=Math.min(fx,(W/2-m-hx)/Math.abs(o[0]));});
+      fx=Math.max(1,fx);
+      fy=Math.max(1,Math.min(1.5,(H-2*m-hTop-hBot)/IBY));
+      needW=2*(m+wHalf);needH=2*m+hTop+IBY+hBot;
+      var yT=m+hTop;
+      ISL.forEach(function(o){
+        var cx=W/2+o[0]*fx,cy=yT+o[1]*fy,q=o[2]*D2R,cq=Math.cos(q),sq=Math.sin(q);
+        [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(l){
+          var lx=l[0]*igx/2,ly=l[1]*igy/2;
+          it.push({type:'tisch',x:cx+lx*cq-ly*sq,y:cy+lx*sq+ly*cq,rot:o[2]});
+        });
+      });
+      it[0].x=W/2;it[0].y=yT+IBY*fy+IPD;
+      cap=20;need=Math.min(n,cap);
+    }
     else if(key==='fisch'){
       var cpb=W>=500?2:1,gF=108,rF=80,aisle=44,perRow=2*cpb,rowsF=Math.ceil(n/perRow);
       for(var f=0;f<n;f++){
@@ -102,7 +122,7 @@
       needH=y0+(rowsF-1)*rF+46+m;
     }
     var placed=it.reduce(function(a,o){return a+(o.type==='pult'?0:(o.type==='doppel'?2:1));},0);
-    return {items:it,needH:needH,placed:placed,need:need};
+    return {items:it,needH:needH,needW:needW,placed:placed,need:need,cap:cap};
   }
   function applyVorlage(key){
     var n=Math.max(2,names().length||freeSeats()||20);
@@ -110,16 +130,16 @@
     for(;;){
       W=wrapW*SIZES[i].w-4;H=SIZES[i].h;
       res=tplLayout(key,n,W,H);
-      if((res.needH<=H&&res.placed>=res.need)||i>=SIZES.length-1)break;
+      if((res.needH<=H&&(res.needW||0)<=W&&res.placed>=res.need)||i>=SIZES.length-1)break;
       i++;
     }
-    var wasSize=state.size||0,fits=res.needH<=H&&res.placed>=res.need,label=key;
+    var wasSize=state.size||0,fits=res.needH<=H&&(res.needW||0)<=W&&res.placed>=res.need,label=key;
     VORL.forEach(function(v){if(v[0]===key)label=v[1];});
     state.size=i;
     state.tables=res.items.map(function(o){return {id:uid(),type:o.type,cx:o.x/W,cy:o.y/H,rot:o.rot,name:o.type==='pult'?'Pult':'',name2:''};});
     selected=null;save();applySize();
     var nm=['Klein','Mittel','Groß','Sehr groß'];
-    say('Vorlage „'+label+'“ angelegt ('+res.placed+' Plätze).'+(i>wasSize?' Das Feld ist auf „'+nm[i]+'“ gewachsen, damit alles passt.':'')+(fits?'':(res.placed<res.need?' Es passen nur '+res.placed+' von '+res.need+' Plätzen in diese Aufstellung. Nimm dafür eine andere Vorlage.':' Es passt nicht ganz aufs Feld.')));
+    say('Vorlage „'+label+'“ angelegt ('+res.placed+' Plätze).'+(i>wasSize?' Das Feld ist auf „'+nm[i]+'“ gewachsen, damit alles passt.':'')+(fits?'':(res.placed<res.need?' Es passen nur '+res.placed+' von '+res.need+' Plätzen in diese Aufstellung. Nimm dafür eine andere Vorlage.':' Es passt nicht ganz aufs Feld.'))+(res.cap&&n>res.cap?(' Du hast '+n+' Namen, diese Aufstellung hat nur '+res.cap+' Plätze. Füg Tische hinzu oder nimm eine andere Vorlage.'):''));
   }
   var TOUR=[
     {sel:['h1'],t:'Willkommen bei Neuland',x:'Hier lost du Sitzplätze aus. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
