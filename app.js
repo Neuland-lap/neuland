@@ -754,6 +754,7 @@
     r.readAsText(f);
   });
   syncBackup();
+  if(location.hash==='#fb'){var fbd=document.getElementById('fb');if(fbd){fbd.open=true;setTimeout(function(){fbd.scrollIntoView({block:'start'});},0);}}
   document.getElementById('fbsend').addEventListener('click',function(){
     var btn=this,st=document.getElementById('fbstatus');
     var txt=document.getElementById('fbtext').value.trim();

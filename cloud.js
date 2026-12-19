@@ -1,7 +1,7 @@
-// Neuland: Konto und Cloud-Verbindung (Phase 3: nur Anmeldung).
+// Neuland: Konto (nur Anmeldung).
 // Diese Datei ist optional. Fehlt Supabase oder die Verbindung, laufen alle
-// Gäste-Funktionen unverändert weiter. Es werden hier keine Klassen oder Pläne
-// übertragen (das kommt in Phase 4).
+// Gäste-Funktionen unverändert weiter. Klassen und Pläne bleiben im Browser
+// und werden hier nicht übertragen.
 (function(){
   var $=function(id){return document.getElementById(id);};
   var bar=$('kontobar');
