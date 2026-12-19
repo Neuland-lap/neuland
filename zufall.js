@@ -3,12 +3,12 @@
   var HK='neuland-gruppen-v1',RED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var S={mode:'size',num:4,rest:'even',theme:0,tempo:1,sp:true,neu:true,rules:[],hist:{},cls:'',text:''};
   try{var o=JSON.parse(localStorage.getItem(HK));if(o&&typeof o==='object')for(var k in S)if(k in o)S[k]=o[k];}catch(e){}
+  S.theme=(S.theme===2)?2:0;
   S.num=Math.max(2,Math.min(12,Math.round(+S.num)||4));
   if(!Array.isArray(S.rules))S.rules=[];
   S.rules=S.rules.filter(function(r){return r&&typeof r.a==='string'&&typeof r.b==='string'&&(r.t==='nie'||r.t==='immer');});
   if(!S.hist||typeof S.hist!=='object')S.hist={};
   var COL=[['Rot','#d32f2f'],['Blau','#1976d2'],['Grün','#2e7d32'],['Gelb','#b88700'],['Orange','#e65100'],['Lila','#7b1fa2'],['Pink','#c2185b'],['Türkis','#00838f'],['Braun','#6d4c41'],['Grau','#616161'],['Limette','#689f38'],['Indigo','#3949ab']];
-  var TIER=['Füchse','Bären','Eulen','Wölfe','Delfine','Pandas','Adler','Igel','Hasen','Pinguine','Löwen','Otter'];
   var absent={},run=null,forced=window.__forceAnim;
   function save(){try{localStorage.setItem(HK,JSON.stringify(S));}catch(e){}}
   function say(m){$('status').textContent=m;}
@@ -17,7 +17,7 @@
   function classes(){try{var s=JSON.parse(localStorage.getItem('sitzplan-v2'));return (s&&Array.isArray(s.classes))?s.classes:[];}catch(e){return [];}}
   function parse(t){var seen={},out=[];String(t).split('\n').forEach(function(l){l.split(/\s*(?:\+|&|,|;|\/)\s*|\s+und\s+/).forEach(function(x){x=x.trim();if(x&&!seen[x]){seen[x]=1;out.push(x);}});});return out;}
   function people(){return parse($('gn').value).filter(function(n){return !absent[n];});}
-  function gname(i){return (S.theme===0&&i<12)?COL[i][0]:(S.theme===1&&i<12)?TIER[i]:'Gruppe '+(i+1);}
+  function gname(i){return (S.theme===0&&i<12)?COL[i][0]:'Gruppe '+(i+1);}
 
   // ---- Auswahl, Regeln ----
   function chips(){
