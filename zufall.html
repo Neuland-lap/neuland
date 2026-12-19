@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Neuland">
+<title>Gruppen bilden</title>
+<script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="zufall.css?v=1">
+</head>
+<body>
+<main>
+  <a class="zurueck" href="index.html">‹ Startseite</a>
+  <h1>Gruppen bilden</h1>
+  <p class="sub">Wähl aus, wer da ist, stell die Gruppengröße ein und lass auslosen.</p>
+
+  <div class="lbl" style="margin-top:0">Klasse</div>
+  <div class="row" style="margin-top:4px"><select id="gk" aria-label="Klasse wählen"></select></div>
+  <label for="gn">Namen (einen pro Zeile)</label>
+  <textarea id="gn" placeholder="Anna&#10;Tom&#10;Chris"></textarea>
+  <div class="vsub" style="margin:2px 0 0">Änderungen hier verändern die Klasse im Sitzplan nicht.</div>
+  <div class="lbl">Wer ist da? <span id="gc" class="vsub"></span></div>
+  <div id="chips" class="chips"></div>
+
+  <div class="lbl">Aufteilen</div>
+  <div class="seg" id="gm" role="group" aria-label="Aufteilen nach">
+    <button data-m="size">Personen pro Gruppe</button>
+    <button data-m="count">Anzahl Gruppen</button>
+  </div>
+  <div class="row" style="margin-top:0">
+    <span class="stepper"><button id="gminus" aria-label="Weniger">−</button><span id="gnum"></span><button id="gplus" aria-label="Mehr">+</button></span>
+    <select id="grest" aria-label="Was mit dem Rest passiert">
+      <option value="even">Rest gleichmäßig</option>
+      <option value="last">Rest als Gruppe</option>
+    </select>
+  </div>
+
+  <div class="lbl">Regeln</div>
+  <div class="row" style="margin:4px 0"><select id="ra" aria-label="Erste Person"></select><select id="rb" aria-label="Zweite Person"></select></div>
+  <div class="row" style="margin:0"><button id="rnie">Nie zusammen</button><button id="rimmer">Immer zusammen</button></div>
+  <div id="rlist" class="chips"></div>
+
+  <div class="lbl">Namen der Gruppen</div>
+  <div class="seg" id="gt" role="group" aria-label="Namen der Gruppen">
+    <button data-t="0">Farben</button><button data-t="1">Tiere</button><button data-t="2">Zahlen</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="gsp"> Sprecher auslosen</label>
+  <label class="chk"><input type="checkbox" id="gnew"> Neue Mischung: möglichst wenige alte Paare</label>
+
+  <div class="lbl">Tempo (die Animation wird jedes Mal zufällig gewählt)</div>
+  <div class="seg" id="gp" role="group" aria-label="Tempo">
+    <button data-p="0">Sofort</button><button data-p="1">Alle gleichzeitig</button><button data-p="2">Nacheinander</button>
+  </div>
+  <div class="row"><button class="primary" id="gdraw">Auslosen</button><button id="gskip" hidden>Überspringen</button></div>
+  <div id="status" aria-live="polite"></div>
+  <div id="gbuehne"><div id="ggrid" class="ggrid"></div></div>
+  <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+</main>
+<script src="zufall.js?v=1"></script>
+</body>
+</html>
