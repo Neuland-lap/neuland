@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Neuland">
+<title>Zufallswerkzeuge</title>
+<script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="zufall.css?v=1">
+<link rel="stylesheet" href="werkzeuge.css?v=2">
+</head>
+<body>
+<main>
+  <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
+  <button id="tourbtn" class="tourbtn" aria-label="Kurzanleitung starten" title="Kurzanleitung"><span>i</span></button>
+  <a class="zurueck" href="index.html">‹ Startseite</a>
+  <h1>Zufallswerkzeuge</h1>
+  <p class="sub">Wähl ein Werkzeug und leg los.</p>
+  <div class="seg tabs" id="wtabs" role="group" aria-label="Werkzeug">
+    <button data-w="0">Wer ist dran?</button><button data-w="1">Würfel und Münze</button><button data-w="2">Glücksrad</button><button data-w="3">Ämter</button>
+  </div>
+
+  <section id="wnames">
+    <div class="lbl" style="margin-top:0">Klasse</div>
+    <div class="row" style="margin-top:4px"><select id="wk" aria-label="Klasse wählen"></select></div>
+    <label for="wn">Namen (einen pro Zeile)</label>
+    <textarea id="wn" placeholder="Anna&#10;Tom&#10;Chris"></textarea>
+    <div class="vsub" style="margin:2px 0 0">Änderungen hier verändern die Klasse im Sitzplan nicht.</div>
+    <div class="lbl">Wer ist da? <span id="wc" class="vsub"></span></div>
+    <div id="wchips" class="chips"></div>
+  </section>
+
+  <section class="wp" id="w0">
+    <label class="chk"><input type="checkbox" id="wrep"> Mit Zurücklegen (jeder kann mehrmals dran sein)</label>
+    <div class="row"><button class="primary" id="wgo0">Ziehen</button><button id="wreset0">Neu starten</button></div>
+    <div id="wres0" class="wbig" aria-live="polite">?</div>
+    <div class="vsub" id="wrest0"></div>
+    <div class="lbl">Schon dran</div>
+    <div id="wdone0" class="chips"></div>
+  </section>
+
+  <section class="wp" id="w1" hidden>
+    <div class="seg" id="dmode" role="group" aria-label="Würfel oder Münze"><button data-d="0">Würfel</button><button data-d="1">Münze</button></div>
+    <div class="row" id="dopt" style="margin-top:0">
+      <span class="stepper"><button id="dminus" aria-label="Weniger Würfel">−</button><span id="dnum"></span><button id="dplus" aria-label="Mehr Würfel">+</button></span>
+      <select id="dt" aria-label="Art des Würfels"><option value="6">W6 (1 bis 6)</option><option value="12">W12 (1 bis 12)</option><option value="20">W20 (1 bis 20)</option></select>
+    </div>
+    <div class="row"><button class="primary" id="dgo">Würfeln</button></div>
+    <div id="dstage" class="dstage"></div>
+    <div id="dsum" class="wbig2" aria-live="polite"></div>
+  </section>
+
+  <section class="wp" id="w2" hidden>
+    <label for="rf">Felder (eins pro Zeile, 2 bis 24)</label>
+    <textarea id="rf"></textarea>
+    <label class="chk"><input type="checkbox" id="rrem"> Gezogenes Feld danach entfernen</label>
+    <div class="row"><button class="primary" id="rgo">Drehen</button></div>
+    <div id="rwheel" class="rwrap"><svg id="rsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div class="rptr"></div></div>
+    <div id="rres" class="wbig" aria-live="polite"></div>
+  </section>
+
+  <section class="wp" id="w3" hidden>
+    <label for="af">Ämter (eins pro Zeile)</label>
+    <textarea id="af" placeholder="Tafeldienst&#10;Austeilen&#10;Fenster öffnen"></textarea>
+    <label class="chk"><input type="checkbox" id="anot"> Nicht wie letztes Mal</label>
+    <div class="row"><button class="primary" id="ago">Verteilen</button></div>
+    <div id="alist"></div>
+  </section>
+
+  <div id="status" aria-live="polite"></div>
+  <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+</main>
+<script src="start.js?v=1"></script>
+<script src="tour.js?v=2"></script>
+<script src="werkzeuge.js?v=1"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Neuland: Kurzanleitung (Tour) für die neuen Seiten. Aufruf: NeulandTour.init([{sel:['#id'],t:'Titel',x:'Text'}, ...]).
+// Neuland: Kurzanleitung (Tour) für die neuen Seiten. Aufruf: NeulandTour.init([{sel:['#id'],t:'Titel',x:'Text',before:function(){}}, ...]). before ist optional, zum Beispiel um einen Reiter zu öffnen.
 // Der Rest der Seite wird abgedunkelt, nur das Erklärte bleibt in voller Farbe.
 (function(){
   var steps=[],I=-1;
@@ -23,7 +23,9 @@
   }
   function show(i){
     I=Math.max(0,Math.min(steps.length-1,i));
-    var st=steps[I],e=els(st);
+    var st=steps[I];
+    if(st.before)st.before();
+    var e=els(st);
     if(e[0]){e[0].scrollIntoView({block:'start'});window.scrollBy(0,-72);}
     $('ttitle').textContent=st.t;$('ttext').textContent=st.x;
     $('tstep').textContent=(I+1)+' von '+steps.length;

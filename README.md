@@ -7,6 +7,7 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 ## Werkzeuge
 
 * **Sitzplan-Auslosung** (`sitzplan.html`): Namen eintragen, Tische verschieben und drehen, Plätze auslosen, Verlauf, PDF, Sicherung als Datei.
+* **Zufallswerkzeuge** (`werkzeuge.html`): Wer ist dran?, Würfel und Münze, Glücksrad, Ämter verteilen.
 * **Gruppen bilden** (`zufall.html`): Klasse aus dem Sitzplan wählen, Anwesende antippen, Gruppen auslosen, mit Regeln, Gruppennamen, Sprechern und zufälligen Animationen.
 
 ## Dateien
@@ -16,6 +17,7 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 | `index.html` | Startseite mit Kacheln und Anmeldung |
 | `sitzplan.html`, `app.js` | Sitzplan-Auslosung |
 | `zufall.html`, `zufall.js`, `zufall.css` | Gruppen bilden |
+| `werkzeuge.html`, `werkzeuge.js`, `werkzeuge.css` | Zufallswerkzeuge |
 | `cloud.js`, `config.js`, `supabase.umd.js` | Konto (nur Anmeldung) |
 | `start.js` | Hell/Dunkel-Schalter (Startseite und Gruppen bilden) |
 | `sicherung.js` | Sichern und Laden auf der Startseite |
