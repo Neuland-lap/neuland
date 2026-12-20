@@ -9,7 +9,7 @@
 <title>Gruppen bilden</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="zufall.css?v=1">
+<link rel="stylesheet" href="zufall.css?v=2">
 </head>
 <body>
 <main>
@@ -52,10 +52,12 @@
   <label class="chk"><input type="checkbox" id="gsp"> Sprecher auslosen</label>
   <label class="chk"><input type="checkbox" id="gnew"> Neue Mischung: möglichst wenige alte Paare</label>
 
-  <div class="lbl">Tempo (die Animation wird jedes Mal zufällig gewählt)</div>
+  <div class="lbl">Tempo</div>
   <div class="seg" id="gp" role="group" aria-label="Tempo">
     <button data-p="0">Sofort</button><button data-p="1">Alle gleichzeitig</button><button data-p="2">Nacheinander</button>
   </div>
+  <div class="lbl">Animation</div>
+  <div class="row" style="margin-top:4px"><select id="ganim" aria-label="Animation wählen"><option value="">Zufall (jedes Mal anders)</option></select></div>
   <div class="row"><button class="primary" id="gdraw">Auslosen</button><button id="gskip" hidden>Überspringen</button></div>
   <div id="status" aria-live="polite"></div>
   <div id="gbuehne"><div id="ggrid" class="ggrid"></div></div>
@@ -70,6 +72,6 @@
 </main>
 <script src="start.js?v=1"></script>
 <script src="tour.js?v=2"></script>
-<script src="zufall.js?v=4"></script>
+<script src="zufall.js?v=5"></script>
 </body>
 </html>

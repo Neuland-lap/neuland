@@ -1,7 +1,7 @@
 (function(){
   var $=function(i){return document.getElementById(i);};
   var HK='neuland-gruppen-v1',RED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var S={mode:'size',num:4,rest:'even',theme:0,tempo:1,sp:true,neu:true,rules:[],hist:{},cls:'',text:''};
+  var S={anim:'',mode:'size',num:4,rest:'even',theme:0,tempo:1,sp:true,neu:true,rules:[],hist:{},cls:'',text:''};
   try{var o=JSON.parse(localStorage.getItem(HK));if(o&&typeof o==='object')for(var k in S)if(k in o)S[k]=o[k];}catch(e){}
   S.theme=(S.theme===2)?2:0;
   S.num=Math.max(2,Math.min(12,Math.round(+S.num)||4));
@@ -93,7 +93,7 @@
     var r=run;if(!r||r.done)return;
     r.done=true;r.timers.forEach(function(t){clearTimeout(t);clearInterval(t);});
     r.anims.forEach(function(a){try{a.cancel();}catch(e){}});r.clones.forEach(function(c){c.remove();});
-    $('gskip').hidden=true;
+    $('gskip').hidden=true;$('gbuehne').classList.remove('plinko');
     if(complete){r.items.forEach(function(it){fill(it.li,it.n);});r.slots.forEach(function(s){s.forEach(function(l){l.classList.remove('hl');});});
       if(r.sp)r.G.forEach(function(g,gi){mark(r.slots[gi][r.sp[gi]],g[r.sp[gi]]);});say('Ausgelost.');}
   }
@@ -176,13 +176,75 @@
     });
     return mx;
   }
-  var ANIM=[['Karten mischen',aKarten],['Lotto',aLotto],['Sortierhut',aHut],['Walzen',aWalze]];
+  function aPlinko(r,order,tempo){
+    var n=order.length,st=stage(),mx=0,g=$('gbuehne');g.classList.add('plinko');
+    order.forEach(function(it,i){
+      var k=clone(r,it,'kugel'),x=rnd(0,st.W-k.w),y=-k.h-4,t0=tempo===1?rnd(0,900):i*Math.max(250,Math.min(650,9000/n)),t,j,fr=[{t:0,x:x,y:y,o:0}];
+      if(t0>0)fr.push({t:t0,x:x,y:y,o:0});
+      t=t0+20;fr.push({t:t,x:x,y:y,o:1});
+      for(j=0;j<6;j++){t+=230;x=Math.max(0,Math.min(st.W-k.w,x+(Math.random()<.5?-1:1)*rnd(25,55)));y+=rnd(38,58);fr.push({t:t,x:x,y:y,r:rnd(-30,30),e:'cubic-bezier(.3,.7,.5,1)'});}
+      fr.push({t:t+560,x:k.x,y:k.y,r:0,e:'cubic-bezier(.45,0,.9,.55)'});
+      var T=go(r,k.c,fr);mx=Math.max(mx,T);land(r,it,k,T);
+    });
+    later(r,mx+30,function(){g.classList.remove('plinko');});
+    return mx;
+  }
+  function aTrommel(r,order,tempo){
+    var n=order.length,st=stage(),cx=st.W/2,cy=Math.min(st.H/2,190),R=Math.max(40,Math.min(110,cy-25,st.W/2-60)),mx=0;
+    var drum=document.createElement('div');drum.className='trommel';
+    drum.style.cssText='width:'+(2*R+90)+'px;height:'+(2*R+90)+'px;left:'+(cx-R-45)+'px;top:'+(cy-R-45)+'px';
+    $('gbuehne').appendChild(drum);r.clones.push(drum);
+    order.forEach(function(it,i){
+      var k=clone(r,it,''),a0=rnd(0,360),dir=Math.random()<.5?1:-1,fr=[],j;
+      var t0=2000+(tempo===1?i*55:i*Math.max(280,Math.min(600,9000/n)));
+      for(j=0;j<=8;j++){var a=(a0+dir*j*70)*Math.PI/180,rr=R*(.45+.55*Math.abs(Math.sin(j+i)));fr.push({t:j*250,x:cx+rr*Math.cos(a)-k.w/2,y:cy+rr*Math.sin(a)-k.h/2,r:rnd(-60,60)});}
+      fr.push({t:t0,x:fr[8].x,y:fr[8].y,r:fr[8].r});
+      fr.push({t:t0+650,x:k.x,y:k.y,r:0,e:'cubic-bezier(.2,.8,.2,1)'});
+      var T=go(r,k.c,fr);mx=Math.max(mx,T);land(r,it,k,T);
+    });
+    later(r,mx+30,function(){drum.remove();});
+    return mx;
+  }
+  function aDomino(r,order,tempo){
+    var items=r.items.slice().sort(function(a,b){var A=a.li.getBoundingClientRect(),B=b.li.getBoundingClientRect();return (A.top-B.top)||(A.left-B.left);});
+    var step=tempo===1?70:Math.max(120,Math.min(450,8000/items.length)),mx=0;
+    items.forEach(function(it){it.li.classList.add('verdeckt');it.li.textContent='';});
+    items.forEach(function(it,i){var d=400+i*step;later(r,d,function(){it.li.classList.remove('verdeckt');fill(it.li,it.n);it.li.classList.add('flip');});mx=Math.max(mx,d+500);});
+    return mx;
+  }
+  function aKanonen(r,order,tempo){
+    var n=order.length,mx=0,per={},br=$('gbuehne').getBoundingClientRect();
+    order.forEach(function(it,i){
+      var k=clone(r,it,''),hd=it.li.closest('.gk').querySelector('h2'),h=hd.getBoundingClientRect();
+      var sx=h.left-br.left+h.width/2-k.w/2,sy=h.top-br.top+h.height/2-k.h/2,c=per[it.gi]=(per[it.gi]||0)+1;
+      var t0=tempo===1?(c-1)*160+rnd(0,120):i*Math.max(260,Math.min(650,9000/n));
+      var fr=[{t:0,x:sx,y:sy,s:.2,o:0}];
+      if(t0>0)fr.push({t:t0,x:sx,y:sy,s:.2,o:0});
+      fr.push({t:t0+40,x:sx,y:sy,s:.6,o:1});
+      fr.push({t:t0+500,x:sx+(k.x-sx)*.5,y:sy-150,s:1.1,r:rnd(-25,25),e:'cubic-bezier(.2,.8,.4,1)'});
+      fr.push({t:t0+1050,x:k.x,y:k.y,s:1,r:0,e:'cubic-bezier(.5,0,.9,.6)'});
+      later(r,t0,function(){hd.classList.remove('boom');void hd.offsetWidth;hd.classList.add('boom');});
+      var T=go(r,k.c,fr);mx=Math.max(mx,T);land(r,it,k,T);
+    });
+    return mx;
+  }
+  function aTeleport(r,order,tempo){
+    var n=order.length,st=stage(),mx=0;
+    order.forEach(function(it,i){
+      var k=clone(r,it,''),x=rnd(0,st.W-k.w),y=rnd(0,Math.min(st.H,320)-k.h),t0=900+(tempo===1?rnd(0,700):i*Math.max(220,Math.min(520,8000/n)));
+      var T=go(r,k.c,[{t:0,x:x,y:y,s:.2,o:0},{t:250,x:x,y:y,s:1,o:1,e:'cubic-bezier(.3,1.5,.5,1)'},{t:t0,x:x,y:y,s:1,o:1},{t:t0+350,x:x,y:y,s:1.8,o:0,r:rnd(-20,20),e:'ease-in'}]);
+      later(r,T,function(){k.c.remove();fill(it.li,it.n);it.li.classList.add('blitz');});
+      mx=Math.max(mx,T+500);
+    });
+    return mx;
+  }
+  var ANIM=[['Karten mischen',aKarten],['Lotto',aLotto],['Sortierhut',aHut],['Walzen',aWalze],['Plinko',aPlinko],['Waschmaschine',aTrommel],['Domino-Welle',aDomino],['Kanonen',aKanonen],['Teleport',aTeleport]];
   function show(G){
     var slots=build(G),sp=S.sp?G.map(function(g){return Math.floor(Math.random()*g.length);}):null,items=[];
     G.forEach(function(g,gi){g.forEach(function(n,si){items.push({n:n,gi:gi,si:si,li:slots[gi][si]});});});
     var r=run={timers:[],anims:[],clones:[],items:items,G:G,sp:sp,slots:slots,done:false},tempo=RED?0:S.tempo;
     if(!tempo){items.forEach(function(it){fill(it.li,it.n);});speakers(r,0);return;}
-    var idx=forced!=null?forced:Math.floor(Math.random()*ANIM.length);
+    var idx=forced!=null?forced:(ANIM[+S.anim]&&S.anim!==''?+S.anim:Math.floor(Math.random()*ANIM.length));
     say('Animation: '+ANIM[idx][0]);$('gskip').hidden=false;
     $('gbuehne').scrollIntoView({block:'start',behavior:'smooth'});
     var ms=ANIM[idx][1](r,shuffle(items.slice()),tempo);
@@ -215,6 +277,7 @@
   function sync(){seg('gm','m',S.mode);seg('gt','t',S.theme);seg('gp','p',S.tempo);$('gsp').checked=!!S.sp;$('gnew').checked=!!S.neu;$('grest').value=S.rest;num();}
   $('gm').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();sync();};
   $('gt').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.theme=+b.dataset.t;save();sync();};
+  $('ganim').onchange=function(){S.anim=this.value;save();};
   $('gp').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.tempo=+b.dataset.p;save();sync();};
   $('gminus').onclick=function(){S.num=Math.max(2,S.num-1);save();num();};
   $('gplus').onclick=function(){S.num=Math.min(12,S.num+1);save();num();};
@@ -265,9 +328,11 @@
     {sel:['#gm','.stepper','#grest'],t:'Aufteilen',x:'Wähl, ob du sagst, wie viele Personen in eine Gruppe sollen oder wie viele Gruppen es geben soll. Mit − und + stellst du die Zahl ein. Geht es nicht auf, entscheidest du, ob der Rest gleichmäßig verteilt wird oder eine eigene Gruppe bekommt.'},
     {sel:['#ra','#rb','#rnie','#rimmer','#rlist'],t:'Regeln',x:'Wähl zwei Personen aus. „Nie zusammen“ trennt sie, „Immer zusammen“ steckt sie in dieselbe Gruppe. Die Regeln siehst du darunter, mit ✕ nimmst du eine wieder raus.'},
     {sel:['#gt','#gsp','#gnew'],t:'Namen, Sprecher, Neue Mischung',x:'Die Gruppen heißen Farben oder Zahlen. Bei „Sprecher auslosen“ wird in jeder Gruppe einer mit ★ gezogen. „Neue Mischung“ vermeidet, dass dieselben Personen wie zuletzt wieder zusammenkommen.'},
-    {sel:['#gp'],t:'Tempo',x:'„Sofort“ zeigt das Ergebnis direkt. Bei „Alle gleichzeitig“ und „Nacheinander“ läuft eine Animation. Welche, wird jedes Mal zufällig gewählt.'},
+    {sel:['#gp','#ganim'],t:'Tempo und Animation',x:'„Sofort“ zeigt das Ergebnis direkt. Bei „Alle gleichzeitig“ und „Nacheinander“ läuft eine Animation. Bei „Animation“ wählst du eine bestimmte oder lässt jedes Mal den Zufall entscheiden.'},
     {sel:['#gdraw','#gskip'],t:'Auslosen',x:'Teilt die Gruppen ein. Mit „Überspringen“ beendest du eine laufende Animation sofort.'},
     {sel:['#gvbtn'],t:'Verlauf',x:'Hier stehen deine letzten Auslosungen dieser Klasse. Du kannst eine wieder auf dem Feld zeigen oder löschen. Sichern kannst du den Verlauf auf der Startseite.'}
   ]);
+  ANIM.forEach(function(a,i){var o=document.createElement('option');o.value=String(i);o.textContent=a[0];$('ganim').appendChild(o);});
+  if(!ANIM[+S.anim])S.anim='';$('ganim').value=S.anim;
   fillCls();sync();loadList();vlist();
 })();
