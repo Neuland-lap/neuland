@@ -26,13 +26,20 @@
       tables:c.tables.map(cleanTable).filter(Boolean),
       history:(Array.isArray(c.history)?c.history:[]).slice(0,40).map(cleanEntry).filter(Boolean)};
   }
-  // Gruppen-Verlauf: Liste aus {ts, t (0 Farben, 2 Zahlen), g (Gruppen mit Namen)}. Ältere Einträge waren nur die Gruppen selbst.
+  // Gruppen-Verlauf: Liste aus {ts, t (0 Farben, 2 Zahlen), g (Gruppen mit Namen), s (Sprecher je Gruppe)}. Ältere Einträge waren nur die Gruppen selbst.
   function cleanG(list){
     return (Array.isArray(list)?list:[]).slice(0,40).map(function(e){
       if(Array.isArray(e))e={ts:0,t:0,g:e};
       if(!e||typeof e!=='object'||!Array.isArray(e.g))return null;
-      var g=e.g.slice(0,60).map(function(x){return (Array.isArray(x)?x:[]).slice(0,60).map(function(n){return str(n,200);}).filter(Boolean);}).filter(function(x){return x.length;});
-      return g.length?{ts:num(e.ts,0),t:e.t===2?2:0,g:g}:null;
+      var g=[],s=[],hasS=Array.isArray(e.s);
+      e.g.slice(0,60).forEach(function(x,i){
+        var m=(Array.isArray(x)?x:[]).slice(0,60).map(function(n){return str(n,200);}).filter(Boolean);
+        if(!m.length)return;g.push(m);s.push(hasS?str(e.s[i],200):'');
+      });
+      if(!g.length)return null;
+      var o={ts:num(e.ts,0),t:e.t===2?2:0,g:g};
+      if(hasS&&s.some(Boolean))o.s=s;
+      return o;
     }).filter(Boolean);
   }
   function readJ(k){var raw=localStorage.getItem(k);if(raw===null)return {};var o=JSON.parse(raw);return (o&&typeof o==='object'&&!Array.isArray(o))?o:null;}

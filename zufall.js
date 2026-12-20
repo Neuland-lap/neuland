@@ -205,6 +205,7 @@
     if(!best){say('Mit diesen Regeln klappt es nicht. Nimm eine Regel raus oder mach die Gruppen größer.');return;}
     S.hist[key]=[{ts:Date.now(),t:S.theme,g:best.map(function(g){return g.slice();})}].concat(S.hist[key]||[]).slice(0,40);save();vlist();
     show(best);
+    if(run&&run.sp){S.hist[key][0].s=run.G.map(function(g,gi){return g[run.sp[gi]];});save();vlist();}
   };
   $('gskip').onclick=function(){finishRun(true);};
 
@@ -240,10 +241,10 @@
       var d=document.createElement('div'),t=document.createElement('div'),p=document.createElement('p'),r=document.createElement('div');
       d.className='ve';t.className='vt';p.className='vp';r.className='row';
       t.textContent=e.ts?new Date(e.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Frühere Auslosung';
-      p.textContent=e.g.map(function(g,i){return gname(i,e.t)+': '+g.join(', ');}).join(' · ');
+      p.textContent=e.g.map(function(g,i){return gname(i,e.t)+': '+g.map(function(n){return (e.s&&e.s[i]===n?'★ ':'')+n;}).join(', ');}).join(' · ');
       var b1=document.createElement('button'),b2=document.createElement('button');
       b1.textContent='Auf dem Feld zeigen';b2.textContent='Löschen';
-      b1.onclick=function(){finishRun(false);var sl=build(e.g,e.t);e.g.forEach(function(g,gi){g.forEach(function(n,si){fill(sl[gi][si],n);});});say('Verlauf angezeigt.');$('gbuehne').scrollIntoView({block:'start'});};
+      b1.onclick=function(){finishRun(false);var sl=build(e.g,e.t);e.g.forEach(function(g,gi){g.forEach(function(n,si){fill(sl[gi][si],n);});});if(e.s)e.g.forEach(function(g,gi){var k=g.indexOf(e.s[gi]);if(k>=0)mark(sl[gi][k],g[k]);});say('Verlauf angezeigt.');$('gbuehne').scrollIntoView({block:'start'});};
       b2.onclick=function(){var l=S.hist[S.cls||'eigen'];l.splice(l.indexOf(e),1);save();vlist();};
       r.appendChild(b1);r.appendChild(b2);d.appendChild(t);d.appendChild(p);d.appendChild(r);box.appendChild(d);
     });
