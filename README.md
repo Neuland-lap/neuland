@@ -17,7 +17,9 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 | `sitzplan.html`, `app.js` | Sitzplan-Auslosung |
 | `zufall.html`, `zufall.js`, `zufall.css` | Gruppen bilden |
 | `cloud.js`, `config.js`, `supabase.umd.js` | Konto (nur Anmeldung) |
-| `start.js` | Hell/Dunkel-Schalter der Startseite |
+| `start.js` | Hell/Dunkel-Schalter (Startseite und Gruppen bilden) |
+| `sicherung.js` | Sichern und Laden auf der Startseite |
+| `tour.js` | Kurzanleitung für die neuen Seiten |
 | `style.css` | Aussehen für alle Seiten |
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
 | `jspdf.umd.min.js` | PDF-Bibliothek, selbst ausgeliefert |

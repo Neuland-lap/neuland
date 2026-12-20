@@ -13,6 +13,8 @@
 </head>
 <body>
 <main>
+  <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
+  <button id="tourbtn" class="tourbtn" aria-label="Kurzanleitung starten" title="Kurzanleitung"><span>i</span></button>
   <a class="zurueck" href="index.html">‹ Startseite</a>
   <h1>Gruppen bilden</h1>
   <p class="sub">Wähl aus, wer da ist, stell die Gruppengröße ein und lass auslosen.</p>
@@ -57,8 +59,17 @@
   <div class="row"><button class="primary" id="gdraw">Auslosen</button><button id="gskip" hidden>Überspringen</button></div>
   <div id="status" aria-live="polite"></div>
   <div id="gbuehne"><div id="ggrid" class="ggrid"></div></div>
+  <div class="row"><button id="gvbtn">Verlauf</button></div>
+  <section id="gverlauf" class="vl" hidden>
+    <strong>Verlauf</strong>
+    <div class="vsub">Hier stehen deine letzten Auslosungen dieser Klasse. Die letzten 6 sorgen für die Neue Mischung.</div>
+    <div class="row" style="margin:8px 0 4px"><button id="gvclear">Verlauf leeren</button></div>
+    <div id="gvlist"></div>
+  </section>
   <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
-<script src="zufall.js?v=2"></script>
+<script src="start.js?v=1"></script>
+<script src="tour.js?v=1"></script>
+<script src="zufall.js?v=3"></script>
 </body>
 </html>

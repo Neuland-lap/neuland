@@ -6,6 +6,11 @@
   S.theme=(S.theme===2)?2:0;
   S.num=Math.max(2,Math.min(12,Math.round(+S.num)||4));
   if(!Array.isArray(S.rules))S.rules=[];
+  Object.keys(S.hist).forEach(function(k){
+    var l=Array.isArray(S.hist[k])?S.hist[k]:[];
+    if(l.length&&Array.isArray(l[0]))l=l.slice().reverse().map(function(g){return {ts:0,t:0,g:g};});
+    S.hist[k]=l.filter(function(e){return e&&Array.isArray(e.g);}).slice(0,40);
+  });
   S.rules=S.rules.filter(function(r){return r&&typeof r.a==='string'&&typeof r.b==='string'&&(r.t==='nie'||r.t==='immer');});
   if(!S.hist||typeof S.hist!=='object')S.hist={};
   var COL=[['Rot','#d32f2f'],['Blau','#1976d2'],['Grün','#2e7d32'],['Gelb','#b88700'],['Orange','#e65100'],['Lila','#7b1fa2'],['Pink','#c2185b'],['Türkis','#00838f'],['Braun','#6d4c41'],['Grau','#616161'],['Limette','#689f38'],['Indigo','#3949ab']];
@@ -17,7 +22,7 @@
   function classes(){try{var s=JSON.parse(localStorage.getItem('sitzplan-v2'));return (s&&Array.isArray(s.classes))?s.classes:[];}catch(e){return [];}}
   function parse(t){var seen={},out=[];String(t).split('\n').forEach(function(l){l.split(/\s*(?:\+|&|,|;|\/)\s*|\s+und\s+/).forEach(function(x){x=x.trim();if(x&&!seen[x]){seen[x]=1;out.push(x);}});});return out;}
   function people(){return parse($('gn').value).filter(function(n){return !absent[n];});}
-  function gname(i){return (S.theme===0&&i<12)?COL[i][0]:'Gruppe '+(i+1);}
+  function gname(i,th){th=th==null?S.theme:th;return (th===0&&i<12)?COL[i][0]:'Gruppe '+(i+1);}
 
   // ---- Auswahl, Regeln ----
   function chips(){
@@ -70,11 +75,11 @@
   function score(G,m){var s=0;G.forEach(function(g){for(var i=0;i<g.length;i++)for(var j=i+1;j<g.length;j++)s+=m[pk(g[i],g[j])]||0;});return s;}
 
   // ---- Anzeige und Animationen ----
-  function build(G){
+  function build(G,th){
     var grid=$('ggrid'),slots=[];grid.innerHTML='';
     G.forEach(function(g,gi){
       var c=document.createElement('section'),h=document.createElement('h2'),ul=document.createElement('ul'),row=[];
-      c.className='gk';c.style.setProperty('--gc',COL[gi%12][1]);h.textContent=gname(gi);
+      c.className='gk';c.style.setProperty('--gc',COL[gi%12][1]);h.textContent=gname(gi,th);
       g.forEach(function(){var li=document.createElement('li');li.className='slot';ul.appendChild(li);row.push(li);});
       c.appendChild(h);c.appendChild(ul);grid.appendChild(c);slots.push(row);
     });
@@ -190,7 +195,7 @@
     var P=people();
     if(P.length<2){say('Wähl mindestens 2 Personen aus.');return;}
     var sizes=plan(P.length),rl=S.rules.filter(function(r){return P.indexOf(r.a)>=0&&P.indexOf(r.b)>=0;});
-    var key=S.cls||'eigen',H=S.neu?(S.hist[key]||[]):[],pm=pairMap(H),best=null,bs=1e9;
+    var key=S.cls||'eigen',H=S.neu?(S.hist[key]||[]).slice(0,6).map(function(e){return e.g;}):[],pm=pairMap(H),best=null,bs=1e9;
     for(var t=0;t<500;t++){
       var G=solve(P,sizes,rl);if(!G)continue;
       var sc=S.neu?score(G,pm):0;
@@ -198,7 +203,7 @@
       if(!S.neu||sc===0||t>200&&best)break;
     }
     if(!best){say('Mit diesen Regeln klappt es nicht. Nimm eine Regel raus oder mach die Gruppen größer.');return;}
-    S.hist[key]=(S.hist[key]||[]).concat([best.map(function(g){return g.slice();})]).slice(-6);save();
+    S.hist[key]=[{ts:Date.now(),t:S.theme,g:best.map(function(g){return g.slice();})}].concat(S.hist[key]||[]).slice(0,40);save();vlist();
     show(best);
   };
   $('gskip').onclick=function(){finishRun(true);};
@@ -224,7 +229,44 @@
     sel.value=(S.cls&&cs.some(function(c){return c.id===S.cls;}))?S.cls:(cs.length?cs[0].id:'');S.cls=sel.value;
   }
   function loadList(){var c=classes().filter(function(x){return x.id===S.cls;})[0];$('gn').value=c?(c.names||''):S.text;absent={};chips();}
-  $('gk').onchange=function(){finishRun(false);S.cls=this.value;save();loadList();};
+  $('gk').onchange=function(){finishRun(false);S.cls=this.value;save();loadList();vlist();};
   $('gn').addEventListener('input',function(){if(!S.cls){S.text=this.value;save();}chips();});
-  fillCls();sync();loadList();
+
+  // ---- Verlauf ----
+  function vlist(){
+    var box=$('gvlist'),h=S.hist[S.cls||'eigen']||[];box.innerHTML='';
+    if(!h.length){box.textContent='Noch keine Auslosung. Der Verlauf füllt sich, sobald du auslost.';return;}
+    h.forEach(function(e){
+      var d=document.createElement('div'),t=document.createElement('div'),p=document.createElement('p'),r=document.createElement('div');
+      d.className='ve';t.className='vt';p.className='vp';r.className='row';
+      t.textContent=e.ts?new Date(e.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Frühere Auslosung';
+      p.textContent=e.g.map(function(g,i){return gname(i,e.t)+': '+g.join(', ');}).join(' · ');
+      var b1=document.createElement('button'),b2=document.createElement('button');
+      b1.textContent='Auf dem Feld zeigen';b2.textContent='Löschen';
+      b1.onclick=function(){finishRun(false);var sl=build(e.g,e.t);e.g.forEach(function(g,gi){g.forEach(function(n,si){fill(sl[gi][si],n);});});say('Verlauf angezeigt.');$('gbuehne').scrollIntoView({block:'start'});};
+      b2.onclick=function(){var l=S.hist[S.cls||'eigen'];l.splice(l.indexOf(e),1);save();vlist();};
+      r.appendChild(b1);r.appendChild(b2);d.appendChild(t);d.appendChild(p);d.appendChild(r);box.appendChild(d);
+    });
+  }
+  $('gvbtn').onclick=function(){var v=$('gverlauf');v.hidden=!v.hidden;if(!v.hidden){vlist();v.scrollIntoView({block:'nearest'});}};
+  var varm=null;
+  $('gvclear').onclick=function(){
+    var b=this;
+    if(!varm){b.textContent='Wirklich leeren?';varm=setTimeout(function(){varm=null;b.textContent='Verlauf leeren';},3000);return;}
+    clearTimeout(varm);varm=null;b.textContent='Verlauf leeren';S.hist[S.cls||'eigen']=[];save();vlist();
+  };
+  // ---- Kurzanleitung ----
+  NeulandTour.init([
+    {sel:['h1'],t:'Willkommen bei Gruppen bilden',x:'Hier teilst du Personen zufällig in Gruppen ein. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
+    {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Mit dem Schalter wechselst du zwischen hell und dunkel. Das i startet diese Tour.'},
+    {sel:['#gk','#gn'],t:'Klasse und Namen',x:'Wähl eine Klasse aus dem Sitzplan. Ihre Namen erscheinen darunter. Du kannst die Liste hier ändern, die Klasse im Sitzplan bleibt dabei unberührt. Mit „Eigene Liste“ tippst du Namen selbst ein.'},
+    {sel:['#chips','#gc'],t:'Wer ist da?',x:'Tipp einen Namen an, wenn jemand fehlt. Er wird dann nicht eingeteilt. Noch einmal antippen holt ihn zurück.'},
+    {sel:['#gm','.stepper','#grest'],t:'Aufteilen',x:'Wähl, ob du sagst, wie viele Personen in eine Gruppe sollen oder wie viele Gruppen es geben soll. Mit − und + stellst du die Zahl ein. Geht es nicht auf, entscheidest du, ob der Rest gleichmäßig verteilt wird oder eine eigene Gruppe bekommt.'},
+    {sel:['#ra','#rb','#rnie','#rimmer','#rlist'],t:'Regeln',x:'Wähl zwei Personen aus. „Nie zusammen“ trennt sie, „Immer zusammen“ steckt sie in dieselbe Gruppe. Die Regeln siehst du darunter, mit ✕ nimmst du eine wieder raus.'},
+    {sel:['#gt','#gsp','#gnew'],t:'Namen, Sprecher, Neue Mischung',x:'Die Gruppen heißen Farben oder Zahlen. Bei „Sprecher auslosen“ wird in jeder Gruppe einer mit ★ gezogen. „Neue Mischung“ vermeidet, dass dieselben Personen wie zuletzt wieder zusammenkommen.'},
+    {sel:['#gp'],t:'Tempo',x:'„Sofort“ zeigt das Ergebnis direkt. Bei „Alle gleichzeitig“ und „Nacheinander“ läuft eine Animation. Welche, wird jedes Mal zufällig gewählt.'},
+    {sel:['#gdraw','#gskip'],t:'Auslosen',x:'Teilt die Gruppen ein. Mit „Überspringen“ beendest du eine laufende Animation sofort.'},
+    {sel:['#gvbtn'],t:'Verlauf',x:'Hier stehen deine letzten Auslosungen dieser Klasse. Du kannst eine wieder auf dem Feld zeigen oder löschen. Sichern kannst du den Verlauf auf der Startseite.'}
+  ]);
+  fillCls();sync();loadList();vlist();
 })();

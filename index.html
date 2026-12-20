@@ -47,9 +47,19 @@
     <div class="kachel zu" aria-hidden="true"><span class="schloss" aria-hidden="true">🔒</span></div>
     <div class="kachel zu" aria-hidden="true"><span class="schloss" aria-hidden="true">🔒</span></div>
   </nav>
+  <details class="fb" id="sicherung">
+    <summary>Sichern und wiederherstellen</summary>
+    <p style="margin:0 0 8px">Deine Klassen, Sitzpläne und Verläufe liegen nur in diesem Browser. Sichere sie als Datei, damit nichts verloren geht, oder hol sie auf einem anderen Gerät zurück.</p>
+    <div class="row"><button class="primary" id="ssave">Sicherung speichern</button><button id="sload">Sicherung laden</button></div>
+    <input type="file" id="sfile" accept=".json,application/json" hidden>
+    <div class="hint">Auf dem iPhone öffnet sich das Teilen-Menü. Wähl dort „In Dateien sichern“. Beim Laden wird nichts gelöscht, Klassen kommen nur dazu.</div>
+    <div id="slast" class="sub" style="margin:2px 0 4px"></div>
+    <div id="sstatus" class="sub" aria-live="polite"></div>
+  </details>
   <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
 <script src="start.js?v=1"></script>
+<script src="sicherung.js?v=1"></script>
 <script src="supabase.umd.js?v=1"></script>
 <script src="config.js?v=1"></script>
 <script src="cloud.js?v=3"></script>

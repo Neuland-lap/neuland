@@ -166,7 +166,6 @@
     {sel:['#feld'],t:'Das Feld',x:'Verschieb die Tische mit dem Finger. Wenn du einen Tisch antippst, wird er ausgewählt.'},
     {sel:['#auswahl','.item.sel'],needSel:true,t:'Tisch bearbeiten',x:'Bei einem ausgewählten Tisch kannst du ihn drehen, leer lassen oder entfernen. Leer gelassene Tische bleiben beim Auslosen frei.'},
     {sel:['#vbtn','#pdfbtn'],t:'Verlauf und PDF',x:'Im Verlauf stehen alle Auslosungen. Dort wählst du Runden aus, löschst sie oder machst ein PDF. „Als PDF“ speichert den aktuellen Plan.'},
-    {sel:['#sicherung'],t:'Sichern',x:'Hier speicherst du alle Klassen und Pläne als Datei, zum Beispiel in der Dateien-App. Mit „Sicherung laden“ holst du sie zurück, auch auf einem anderen Gerät. Dabei wird nichts gelöscht, es kommt nur dazu.'},
     {sel:['#fb'],t:'Feedback',x:'Schreib mir, was dir gefällt, was fehlt oder was nervt.'}
   ];
   var tourI=-1,tourSel=false;
@@ -680,80 +679,6 @@
   var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
   applyTheme();
-  var SAFE_TYPES={tisch:1,doppel:1,pult:1};
-  function num(v,d,a,b){v=+v;if(!isFinite(v))return d;return (a!=null&&b!=null)?clamp(v,a,b):v;}
-  function str(v,max){return typeof v==='string'?v.slice(0,max):'';}
-  function cleanTable(t){
-    if(!t||typeof t!=='object'||!SAFE_TYPES[t.type])return null;
-    var o={id:str(t.id,40)||uid(),type:t.type,cx:num(t.cx,0.5),cy:num(t.cy,0.5),rot:num(t.rot,0),name:str(t.name,200),name2:str(t.name2,200)};
-    if(t.leer)o.leer=true;
-    return o;
-  }
-  function cleanEntry(e){
-    if(!e||typeof e!=='object'||!Array.isArray(e.items))return null;
-    return {ts:num(e.ts,Date.now()),label:str(e.label,80),rw:num(e.rw,600),rh:num(e.rh,360),z:num(e.z,1),items:e.items.map(cleanTable).filter(Boolean)};
-  }
-  function cleanClass(c){
-    if(!c||typeof c!=='object'||!Array.isArray(c.tables))return null;
-    return {id:str(c.id,40)||uid(),name:str(c.name,120),names:str(c.names,20000),size:Math.round(num(c.size,0,0,3)),zoom:Math.round(num(c.zoom,100,40,130)),
-      tables:c.tables.map(cleanTable).filter(Boolean),
-      history:(Array.isArray(c.history)?c.history:[]).slice(0,40).map(cleanEntry).filter(Boolean)};
-  }
-  function sst(m){document.getElementById('sstatus').textContent=m;}
-  function syncBackup(){
-    document.getElementById('slast').textContent=store.lastBackup?('Letzte Sicherung: '+new Date(store.lastBackup).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr'):'Noch keine Sicherung gemacht.';
-  }
-  function backupSave(){
-    var txt=JSON.stringify({app:'neuland',format:1,exported:new Date().toISOString(),data:{classes:store.classes,current:store.current}},null,1);
-    var d=new Date(),p2=function(n){return (n<10?'0':'')+n;};
-    var name='neuland-sicherung-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json';
-    function done(){store.lastBackup=Date.now();save();syncBackup();sst('Sicherung erstellt: '+name+'. Bewahr die Datei gut auf.');}
-    function download(){
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;
-      document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);done();
-    }
-    var file=null;try{file=new File([txt],name,{type:'application/json'});}catch(e){}
-    var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
-    if(file&&touch&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:name}).then(done).catch(function(e){
-        if(e&&e.name==='AbortError')sst('Abgebrochen. Es wurde nichts gesichert.');else download();
-      });
-      return;
-    }
-    download();
-  }
-  function backupLoad(txt){
-    var j;try{j=JSON.parse(txt);}catch(e){sst('Diese Datei lässt sich nicht lesen. Es wurde nichts verändert.');return;}
-    var d=(j&&j.data&&Array.isArray(j.data.classes))?j.data:((j&&Array.isArray(j.classes))?j:null);
-    if(!d){sst('Das ist keine Neuland-Sicherung. Es wurde nichts verändert.');return;}
-    var have={},same={};
-    store.classes.forEach(function(c){have[c.id]=1;same[c.id]=JSON.stringify(cleanClass(c));});
-    var added=[],dup=0,bad=0;
-    d.classes.forEach(function(raw){
-      var c=cleanClass(raw);if(!c){bad++;return;}
-      if(have[c.id]){
-        if(same[c.id]===JSON.stringify(c)){dup++;return;}
-        c.id=uid();c.name=(c.name||'Klasse')+' (Sicherung)';
-      }
-      have[c.id]=1;added.push(c);
-    });
-    if(!added.length){sst(dup?'Alles aus dieser Sicherung war schon da. Es wurde nichts verändert.':'Die Sicherung enthält keine Klassen, die sich übernehmen lassen.');return;}
-    added.forEach(function(c){store.classes.push(c);});
-    store.current=added[0].id;
-    var ok=save();fillSelect();loadClass();
-    sst(ok?(added.length+(added.length===1?' Klasse':' Klassen')+' hinzugefügt'+(dup?', '+dup+' waren schon da':'')+(bad?', '+bad+' ließen sich nicht lesen':'')+'. Deine bisherigen Daten blieben unverändert.'):'Die Klassen sind geladen, konnten aber nicht dauerhaft gespeichert werden. Der Speicher im Browser ist voll.');
-  }
-  document.getElementById('ssave').addEventListener('click',backupSave);
-  document.getElementById('sload').addEventListener('click',function(){document.getElementById('sfile').click();});
-  document.getElementById('sfile').addEventListener('change',function(){
-    var inp=this,f=inp.files&&inp.files[0];if(!f)return;
-    if(f.size>20*1024*1024){sst('Diese Datei ist zu groß für eine Sicherung.');inp.value='';return;}
-    var r=new FileReader();
-    r.onload=function(){backupLoad(String(r.result));inp.value='';};
-    r.onerror=function(){sst('Die Datei konnte nicht gelesen werden.');inp.value='';};
-    r.readAsText(f);
-  });
-  syncBackup();
   if(location.hash==='#fb'){var fbd=document.getElementById('fb');if(fbd){fbd.open=true;setTimeout(function(){fbd.scrollIntoView({block:'start'});},0);}}
   document.getElementById('fbsend').addEventListener('click',function(){
     var btn=this,st=document.getElementById('fbstatus');
