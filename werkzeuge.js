@@ -1,8 +1,10 @@
 (function(){
   var $=function(i){return document.getElementById(i);};
   var HK='neuland-werk-v1',RED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var S={tab:0,cls:'',text:'',rep:false,dm:0,dc:2,dt:6,rf:'Pizza\nPasta\nBurger\nSalat',rrem:false,af:'',anot:true,ah:{}};
+  var W0=['Walze','Countdown','Spotlight','Roulette'],A0=['Walzen','Schatztruhen','Bandit'];
+  var S={wanim:'',aanim:'',tab:0,cls:'',text:'',rep:false,dm:0,dc:2,dt:6,rf:'Pizza\nPasta\nBurger\nSalat',rrem:false,af:'',anot:true,amulti:false,ah:{}};
   try{var o=JSON.parse(localStorage.getItem(HK));if(o&&typeof o==='object')for(var k in S)if(k in o)S[k]=o[k];}catch(e){}
+  if(W0.indexOf(S.wanim)<0)S.wanim='';if(A0.indexOf(S.aanim)<0)S.aanim='';
   S.tab=[0,1,2,3].indexOf(S.tab)>=0?S.tab:0;S.dm=S.dm===1?1:0;S.dc=Math.max(1,Math.min(6,Math.round(+S.dc)||2));S.dt=[6,12,20].indexOf(+S.dt)>=0?+S.dt:6;
   if(!S.ah||typeof S.ah!=='object'||Array.isArray(S.ah))S.ah={};
   var COL=['#d32f2f','#1976d2','#2e7d32','#b88700','#e65100','#7b1fa2','#c2185b','#00838f','#6d4c41','#616161','#689f38','#3949ab'];
@@ -71,12 +73,40 @@
     var w=pool[Math.floor(Math.random()*pool.length)];
     function fin(){if(!S.rep&&done0.indexOf(w)<0)done0.push(w);rest0();say(w+' ist dran.');}
     if(RED){el.textContent=w;fin();return;}
-    if(Math.random()<.5){say('Animation: Walze');spin(el,P,2200,w,fin);}
-    else{
-      say('Animation: Countdown');var seq=['3','2','1'],i=0;
-      (function nx(){if(i<3){el.textContent=seq[i++];pop(el);T.push(setTimeout(nx,650));}else{el.textContent=w;pop(el);fin();}})();
-    }
+    var nm=W0.indexOf(S.wanim)>=0?S.wanim:W0[Math.floor(Math.random()*W0.length)];
+    say('Animation: '+nm);$('wstage0').hidden=true;$('wstage0').innerHTML='';
+    function show(){el.textContent=w;pop(el);fin();}
+    if(nm==='Walze')spin(el,P,2200,w,fin);
+    else if(nm==='Countdown'){var seq=['3','2','1'],i=0;(function nx(){if(i<3){el.textContent=seq[i++];pop(el);T.push(setTimeout(nx,650));}else show();})();}
+    else if(nm==='Spotlight')aSpot(P,w,show);
+    else aRoul(P,w,show);
   };
+  // Spotlight: Ein Lichtkegel springt von Name zu Name und bleibt beim Gewinner stehen
+  function aSpot(P,w,done){
+    var st=$('wstage0'),tiles,wi=P.indexOf(w),seq=[],cur=-1,i;
+    st.hidden=false;st.className='wstage spot';st.innerHTML='';
+    tiles=P.map(function(n){var d=document.createElement('span');d.className='tile'+((!S.rep&&done0.indexOf(n)>=0)?' gone':'');d.textContent=n;st.appendChild(d);return d;});
+    for(i=0;i<14+Math.floor(rnd(0,6));i++){var nx;do{nx=Math.floor(Math.random()*P.length);}while(P.length>1&&nx===cur);seq.push(nx);cur=nx;}
+    seq.push(wi);i=0;
+    (function hop(){
+      tiles.forEach(function(t){t.classList.remove('lit');});tiles[seq[i]].classList.add('lit');
+      if(i===seq.length-1){tiles[wi].classList.add('win');T.push(setTimeout(done,600));return;}
+      T.push(setTimeout(hop,90+Math.pow(i/seq.length,2)*420));i++;
+    })();
+  }
+  // Roulette: Namen im Kreis, eine Kugel rollt innen und bleibt vor dem Gewinner stehen
+  function aRoul(P,w,done){
+    var st=$('wstage0'),n=P.length,wi=P.indexOf(w),seg=360/n,size,R,chips=[],i;
+    st.hidden=false;st.className='wstage roul';st.innerHTML='';size=st.clientWidth||300;R=size*.37;
+    for(i=0;i<n;i++){
+      var c=document.createElement('span'),nm=P[i];c.className='rchip';c.textContent=(n>12&&nm.length>7)?nm.slice(0,6)+'…':nm;
+      c.style.transform='translate(-50%,-50%) rotate('+(i*seg)+'deg) translateY(-'+R+'px) rotate('+(-i*seg)+'deg)';
+      st.appendChild(c);chips.push(c);
+    }
+    var b=document.createElement('div'),ball=document.createElement('i');b.className='rball';ball.style.top=(size/2-R*.62-8)+'px';b.appendChild(ball);st.appendChild(b);
+    var to=360*(4+Math.floor(rnd(0,2)))+wi*seg,a=b.animate([{transform:'rotate(0deg)'},{transform:'rotate('+to+'deg)'}],{duration:4200,easing:'cubic-bezier(.15,.7,.1,1)',fill:'forwards'});
+    T.push(setTimeout(function(){b.style.transform='rotate('+to+'deg)';try{a.cancel();}catch(e){}chips[wi].classList.add('win');T.push(setTimeout(done,600));},4230));
+  }
 
   // ---- 2. Würfel und Münze ----
   var FACE={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
@@ -159,38 +189,84 @@
   // ---- 4. Ämter verteilen ----
   $('af').addEventListener('input',function(){S.af=this.value;save();});
   $('anot').onchange=function(){S.anot=this.checked;save();};
+  function parseAmt(l){
+    var m=l.match(/^(.*?)\s*[x×]\s*(\d{1,2})$/i)||l.match(/^(.*?)\s*(\d{1,2})\s*[x×]$/i),c=1,n=l;
+    if(m&&m[1].trim()){c=+m[2];n=m[1].trim();}
+    else{m=l.match(/^(\d{1,2})\s*[x×]\s*(.+)$/i);if(m){c=+m[1];n=m[2].trim();}}
+    return {n:n,c:Math.max(1,Math.min(10,c))};
+  }
+  function pick(P,slots,multi){
+    var cnt={},res=[],used={};P.forEach(function(p){cnt[p]=0;});
+    slots.forEach(function(s){
+      var cand=P.filter(function(p){return !(used[s.ai]&&used[s.ai].indexOf(p)>=0);}),pool;
+      if(!cand.length)cand=P.slice();
+      if(multi)pool=cand;
+      else{var mn=Math.min.apply(null,cand.map(function(p){return cnt[p];}));pool=cand.filter(function(p){return cnt[p]===mn;});}
+      var w=pool[Math.floor(Math.random()*pool.length)];
+      cnt[w]++;(used[s.ai]=used[s.ai]||[]).push(w);res.push(w);
+    });
+    return res;
+  }
+  $('amulti').onchange=function(){S.amulti=this.checked;save();};
   $('ago').onclick=function(){
-    clearT();var P=people(),A=lines($('af').value).slice(0,40);
-    if(!A.length){say('Trag zuerst Ämter ein, eins pro Zeile.');return;}
+    clearT();var P=people(),L=lines($('af').value).slice(0,40).map(parseAmt);
+    if(!L.length){say('Trag zuerst Ämter ein, eins pro Zeile.');return;}
     if(!P.length){say('Wähl mindestens eine Person aus.');return;}
+    var slots=[];L.forEach(function(a,ai){for(var c=0;c<a.c;c++)slots.push({ai:ai});});
     var key=S.cls||'eigen',last=Array.isArray(S.ah[key])?S.ah[key]:[],best=null,bs=1e9,t;
     for(t=0;t<(S.anot?300:1);t++){
-      var o=shuffle(P.slice()),asg=A.map(function(a,i){return o[i%o.length];});
-      var sc=asg.filter(function(n,i){return last.indexOf(A[i]+'|'+n)>=0;}).length;
+      var asg=pick(P,slots,S.amulti),sc=asg.filter(function(n,i){return last.indexOf(L[slots[i].ai].n+'|'+n)>=0;}).length;
       if(sc<bs){bs=sc;best=asg;}if(sc===0)break;
     }
-    S.ah[key]=A.map(function(a,i){return a+'|'+best[i];});save();
-    var box=$('alist'),par=Math.random()<.5;box.innerHTML='';
-    A.forEach(function(a,i){
+    S.ah[key]=slots.map(function(s,i){return L[s.ai].n+'|'+best[i];});save();
+    var box=$('alist'),par=Math.random()<.5,si=0,nm=A0.indexOf(S.aanim)>=0?S.aanim:A0[Math.floor(Math.random()*A0.length)];box.innerHTML='';
+    L.forEach(function(a){
       var r=document.createElement('div'),l=document.createElement('span'),v=document.createElement('span');
-      r.className='arow';l.className='al';l.textContent=a;v.className='av';v.textContent=RED?best[i]:'?';
+      r.className='arow';l.className='al';l.textContent=a.n;v.className='av';
+      for(var c=0;c<a.c;c++){
+        var n=document.createElement('span'),idx=si++;n.className='avn';n.textContent=RED?best[idx]:'?';v.appendChild(n);
+        if(!RED)revealA(nm,n,P,best[idx],idx,par);
+      }
       r.appendChild(l);r.appendChild(v);box.appendChild(r);
-      if(!RED)T.push(setTimeout(function(){spin(v,P,par?1600+rnd(0,1200):1200,best[i],null);},par?rnd(0,400):i*900));
     });
-    say(A.length>P.length?'Es gibt mehr Ämter als Personen, manche bekommen zwei.':'Verteilt.');
+    say((slots.length>P.length&&!S.amulti?'Es gibt mehr Plätze als Personen, manche bekommen mehrere. ':'Verteilt. ')+(RED?'':'Animation: '+nm+'.'));
   };
+
+  // Ämter: Walzen, Schatztruhen oder Einarmiger Bandit
+  function revealA(nm,n,P,fin,idx,par){
+    var d=par?rnd(0,400):idx*900;
+    if(nm==='Walzen'){T.push(setTimeout(function(){spin(n,P,par?1600+rnd(0,1200):1200,fin,null);},d));}
+    else if(nm==='Schatztruhen'){
+      n.textContent='📦';
+      T.push(setTimeout(function(){n.classList.add('shake');T.push(setTimeout(function(){n.classList.remove('shake');n.textContent=fin;pop(n);},650));},d+300));
+    }else{
+      var reel=document.createElement('span'),strip=document.createElement('span'),cnt=12,i;
+      reel.className='reel';strip.className='strip';n.textContent='';
+      for(i=0;i<cnt;i++){var it=document.createElement('i');it.textContent=(i===cnt-1)?fin:P[Math.floor(Math.random()*P.length)];strip.appendChild(it);}
+      reel.appendChild(strip);n.appendChild(reel);
+      T.push(setTimeout(function(){
+        var h=strip.firstChild.offsetHeight||26,dur=1500+rnd(0,600)+(par?idx*250:0);
+        var a=strip.animate([{transform:'translateY(0)'},{transform:'translateY('+(-(cnt-1)*h)+'px)'}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+        T.push(setTimeout(function(){try{a.cancel();}catch(e){}n.textContent=fin;pop(n);},dur+30));
+      },d));
+    }
+  }
 
   // ---- Kurzanleitung ----
   NeulandTour.init([
-    {sel:['h1'],t:'Willkommen bei den Zufallswerkzeugen',x:'Hier findest du vier Werkzeuge: Wer ist dran?, Würfel und Münze, Glücksrad und Ämter verteilen. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
+    {sel:['h1'],t:'Willkommen bei den Zufallswerkzeugen',x:'Hier findest du vier Werkzeuge: Wer ist dran?, Würfel und Münze, Glücksrad sowie Ämter und Dienste. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
     {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Mit dem Schalter wechselst du zwischen hell und dunkel. Das i startet diese Tour.'},
     {sel:['#wtabs'],t:'Werkzeug wählen',x:'Tipp oben auf ein Werkzeug. Darunter siehst du dann seine Einstellungen.'},
     {sel:['#wk','#wn','#wchips'],before:function(){showTab(0);},t:'Klasse und Namen',x:'Wer ist dran? und Ämter nutzen deine Klassen aus dem Sitzplan. Tipp einen Namen an, wenn jemand fehlt. Mit „Eigene Liste“ tippst du Namen selbst ein.'},
-    {sel:['#wrep','#wgo0','#wreset0','#wres0'],before:function(){showTab(0);},t:'Wer ist dran?',x:'Zieht einen Namen mit Animation. Ohne Zurücklegen kommt jeder nur einmal dran, unten steht, wer schon dran war. „Neu starten“ holt alle zurück.'},
+    {sel:['#wrep','#wanim','#wgo0','#wreset0','#wres0'],before:function(){showTab(0);},t:'Wer ist dran?',x:'Zieht einen Namen mit Animation. Ohne Zurücklegen kommt jeder nur einmal dran, unten steht, wer schon dran war. „Neu starten“ holt alle zurück. Bei „Animation“ wählst du Walze, Countdown, Spotlight oder Roulette oder lässt den Zufall entscheiden.'},
     {sel:['#dmode','#dopt','#dgo'],before:function(){showTab(1);},t:'Würfel und Münze',x:'Wähl Würfel oder Münze. Bei Würfeln stellst du ein, wie viele (1 bis 6) und welche Art: W6, W12 oder W20. Bei mehreren siehst du auch die Summe.'},
     {sel:['#rf','#rrem','#rgo'],before:function(){showTab(2);},t:'Glücksrad',x:'Schreib deine Felder untereinander, eins pro Zeile. Das Rad baut sich sofort um. Mit „Gezogenes Feld danach entfernen“ kommt jedes Feld nur einmal dran.'},
-    {sel:['#af','#anot','#ago','#wchips'],before:function(){showTab(3);},t:'Ämter verteilen',x:'Schreib Ämter wie Tafeldienst untereinander. Die Personen kommen aus der Klasse oben. „Nicht wie letztes Mal“ vermeidet, dass jemand sein Amt gleich wieder bekommt.'}
+    {sel:['#af','#anot','#amulti','#aanim','#ago','#wchips'],before:function(){showTab(3);},t:'Ämter und Dienste verteilen',x:'Schreib Ämter und Dienste wie Tafeldienst untereinander. Brauchst du ein Amt mehrmals, schreib „x2“ dahinter, zum Beispiel „Tafeldienst x2“. Die Personen kommen aus der Klasse oben. „Nicht wie letztes Mal“ vermeidet, dass jemand sein Amt gleich wieder bekommt. Als Animation gibt es Walzen, Schatztruhen und den Einarmigen Bandit.'}
   ]);
-  fillCls();$('wn').value='';$('rf').value=S.rf;$('af').value=S.af;$('wrep').checked=!!S.rep;$('rrem').checked=!!S.rrem;$('anot').checked=!!S.anot;
+  W0.forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;$('wanim').appendChild(o);});
+  A0.forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;$('aanim').appendChild(o);});
+  $('wanim').value=S.wanim;$('aanim').value=S.aanim;
+  $('wanim').onchange=function(){S.wanim=this.value;save();};$('aanim').onchange=function(){S.aanim=this.value;save();};
+  fillCls();$('wn').value='';$('rf').value=S.rf;$('af').value=S.af;$('wrep').checked=!!S.rep;$('rrem').checked=!!S.rrem;$('anot').checked=!!S.anot;$('amulti').checked=!!S.amulti;
   dsync();loadList();wheel();showTab(S.tab);
 })();

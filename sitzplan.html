@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Sitzplan-Auslosung</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <main>
@@ -58,6 +58,11 @@
     <button data-n="0">Gerade</button>
     <button data-n="1">Mit Tisch gedreht</button>
   </div>
+  <div class="lbl">Tafel</div>
+  <div class="seg" id="tafelsw" role="group" aria-label="Tafel oben oder unten">
+    <button data-t="oben">Oben</button>
+    <button data-t="unten">Unten</button>
+  </div>
   <div class="lbl">Feldgröße</div>
   <div class="seg" id="sizes" role="group" aria-label="Feldgröße">
     <button data-s="0">Klein</button>
@@ -94,17 +99,8 @@
     <div class="vsub" id="vcount"></div>
     <div id="vlist"></div>
   </section>
-  <p class="sub" style="margin:22px 0 8px">Klassen, Pläne und Verläufe sicherst du auf der <a href="index.html">Startseite</a>.</p>
-  <details class="fb" id="fb">
-    <summary>Feedback senden</summary>
-    <label for="fbtext">Deine Nachricht</label>
-    <textarea id="fbtext" maxlength="2000" placeholder="Was gefällt dir, was fehlt, was nervt?"></textarea>
-    <input id="fbwho" type="text" maxlength="120" placeholder="Name oder E-Mail (freiwillig, wenn du eine Antwort willst)" aria-label="Name oder E-Mail, freiwillig">
-    <input type="checkbox" id="fbbot" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="row"><button class="primary" id="fbsend">Absenden</button></div>
-    <div class="hint">Deine Nachricht wird über einen externen Dienst per E-Mail an mich weitergeleitet. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</div>
-    <div id="fbstatus" class="sub" aria-live="polite"></div>
-  </details>
+  <p class="sub" style="margin:22px 0 8px">Sichern, Wiederherstellen und Feedback findest du auf der <a href="index.html">Startseite</a>.</p>
+  
   <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
 <div id="tour" hidden>
@@ -121,6 +117,6 @@
 </div>
 
 <script src="jspdf.umd.min.js?v=1"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -110,3 +110,6 @@ a.kachel:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .vsub a,.hint a{color:var(--accent)}
 .label{transition:left .15s ease,top .15s ease,transform .15s ease}
 @media (prefers-reduced-motion:reduce){.label{transition:none}}
+.feld.unten{display:flex;flex-direction:column-reverse}
+.feld.unten .tafel{border-radius:0 0 10px 10px}
+.feld.unten .raum{border-top:2px solid var(--board);border-bottom:0;border-radius:10px 10px 0 0}

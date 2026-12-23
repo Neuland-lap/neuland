@@ -9,7 +9,7 @@
 <title>Gruppen bilden</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="zufall.css?v=2">
+<link rel="stylesheet" href="zufall.css?v=3">
 </head>
 <body>
 <main>
@@ -35,10 +35,12 @@
   <div class="row" style="margin-top:0">
     <span class="stepper"><button id="gminus" aria-label="Weniger">−</button><span id="gnum"></span><button id="gplus" aria-label="Mehr">+</button></span>
     <select id="grest" aria-label="Was mit dem Rest passiert">
-      <option value="even">Rest gleichmäßig</option>
+      <option value="even">Möglichst gleich</option>
       <option value="last">Rest als Gruppe</option>
+      <option value="min">Mindestens</option>
     </select>
   </div>
+  <div class="vsub" id="grhint" style="margin:0 0 6px"></div>
 
   <div class="lbl">Regeln</div>
   <div class="row" style="margin:4px 0"><select id="ra" aria-label="Erste Person"></select><select id="rb" aria-label="Zweite Person"></select></div>
@@ -50,6 +52,7 @@
     <button data-t="0">Farben</button><button data-t="2">Zahlen</button>
   </div>
   <label class="chk"><input type="checkbox" id="gsp"> Sprecher auslosen</label>
+  <label class="chk"><input type="checkbox" id="gord"> Reihenfolge festlegen (Gruppen und Personen nummeriert)</label>
   <label class="chk"><input type="checkbox" id="gnew"> Neue Mischung: möglichst wenige alte Paare</label>
 
   <div class="lbl">Tempo</div>
@@ -72,6 +75,6 @@
 </main>
 <script src="start.js?v=1"></script>
 <script src="tour.js?v=2"></script>
-<script src="zufall.js?v=5"></script>
+<script src="zufall.js?v=7"></script>
 </body>
 </html>

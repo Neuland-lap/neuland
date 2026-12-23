@@ -10,7 +10,7 @@
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=7">
 <link rel="stylesheet" href="zufall.css?v=1">
-<link rel="stylesheet" href="werkzeuge.css?v=2">
+<link rel="stylesheet" href="werkzeuge.css?v=4">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
   <h1>Zufallswerkzeuge</h1>
   <p class="sub">Wähl ein Werkzeug und leg los.</p>
   <div class="seg tabs" id="wtabs" role="group" aria-label="Werkzeug">
-    <button data-w="0">Wer ist dran?</button><button data-w="1">Würfel und Münze</button><button data-w="2">Glücksrad</button><button data-w="3">Ämter</button>
+    <button data-w="0">Wer ist dran?</button><button data-w="1">Würfel und Münze</button><button data-w="2">Glücksrad</button><button data-w="3">Ämter und Dienste</button>
   </div>
 
   <section id="wnames">
@@ -35,8 +35,11 @@
 
   <section class="wp" id="w0">
     <label class="chk"><input type="checkbox" id="wrep"> Mit Zurücklegen (jeder kann mehrmals dran sein)</label>
+    <div class="lbl">Animation</div>
+    <div class="row" style="margin-top:4px"><select id="wanim" aria-label="Animation wählen"><option value="">Zufall (jedes Mal anders)</option></select></div>
     <div class="row"><button class="primary" id="wgo0">Ziehen</button><button id="wreset0">Neu starten</button></div>
     <div id="wres0" class="wbig" aria-live="polite">?</div>
+    <div id="wstage0" class="wstage" hidden></div>
     <div class="vsub" id="wrest0"></div>
     <div class="lbl">Schon dran</div>
     <div id="wdone0" class="chips"></div>
@@ -64,8 +67,12 @@
 
   <section class="wp" id="w3" hidden>
     <label for="af">Ämter (eins pro Zeile)</label>
-    <textarea id="af" placeholder="Tafeldienst&#10;Austeilen&#10;Fenster öffnen"></textarea>
+    <textarea id="af" placeholder="Tafeldienst x2&#10;Austeilen&#10;Fenster öffnen"></textarea>
+    <div class="vsub" style="margin:2px 0 0">Für mehrere Personen schreib „x2“ hinter das Amt, zum Beispiel „Tafeldienst x2“.</div>
     <label class="chk"><input type="checkbox" id="anot"> Nicht wie letztes Mal</label>
+    <label class="chk"><input type="checkbox" id="amulti"> Gleiche Person darf mehrere Ämter bekommen (zufällig)</label>
+    <div class="lbl">Animation</div>
+    <div class="row" style="margin-top:4px"><select id="aanim" aria-label="Animation wählen"><option value="">Zufall (jedes Mal anders)</option></select></div>
     <div class="row"><button class="primary" id="ago">Verteilen</button></div>
     <div id="alist"></div>
   </section>
@@ -75,6 +82,6 @@
 </main>
 <script src="start.js?v=1"></script>
 <script src="tour.js?v=2"></script>
-<script src="werkzeuge.js?v=1"></script>
+<script src="werkzeuge.js?v=3"></script>
 </body>
 </html>

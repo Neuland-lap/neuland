@@ -1,6 +1,5 @@
 (function(){
   var KEY='sitzplan-v2', STEP=45, D2R=Math.PI/180;
-  var FEEDBACK_KEY='07740f5a-370c-4ecb-8bb3-c4585332b09d';
   var room=document.getElementById('room'), namesEl=document.getElementById('names');
   var statusEl=document.getElementById('status'), countEl=document.getElementById('count');
   var auswahl=document.getElementById('auswahl');
@@ -147,7 +146,8 @@
     var wasSize=state.size||0,fits=res.needH<=H&&(res.needW||0)<=W&&res.placed>=res.need,label=key;
     VORL.forEach(function(v){if(v[0]===key)label=v[1];});
     state.size=i;
-    state.tables=res.items.map(function(o){return {id:uid(),type:o.type,cx:o.x/W,cy:o.y/H,rot:o.rot,name:o.type==='pult'?'Pult':'',name2:''};});
+    var bot=state.tafel==='unten';
+    state.tables=res.items.map(function(o){return {id:uid(),type:o.type,cx:o.x/W,cy:bot?1-o.y/H:o.y/H,rot:bot?-o.rot:o.rot,name:o.type==='pult'?'Pult':'',name2:''};});
     selected=null;save();applySize();
     var nm=['Klein','Mittel','Groß','Sehr groß'];
     say('Vorlage „'+label+'“ angelegt ('+res.placed+' Plätze).'+(i>wasSize?' Das Feld ist auf „'+nm[i]+'“ gewachsen, damit alles passt.':'')+(fits?'':(res.placed<res.need?' Es passen nur '+res.placed+' von '+res.need+' Plätzen in diese Aufstellung. Nimm dafür eine andere Vorlage.':' Es passt nicht ganz aufs Feld.'))+(res.cap&&n>res.cap?(' Du hast '+n+' Namen, diese Aufstellung hat nur '+res.cap+' Plätze. Füg Tische hinzu oder nimm eine andere Vorlage.'):''));
@@ -162,11 +162,11 @@
     {sel:['#vorlage','#vapply'],t:'Vorlagen',x:'Wähl eine fertige Aufstellung wie Reihen, U-Form oder Kreis. Die Vorlage ersetzt deine Tische und macht das Feld bei Bedarf größer.'},
     {sel:['#modus'],t:'Ablauf der Auslosung',x:'„Sofort“ zeigt die Namen direkt. Bei „Alle Räder“ dreht sich auf jedem Tisch ein Rad, bei „Rad für Rad“ drehen sie nacheinander.'},
     {sel:['#schrift'],t:'Schrift der Namen',x:'„Gerade“ schreibt die Namen immer waagerecht, auch auf gedrehten Tischen. „Mit Tisch gedreht“ dreht die Namen mit. Das gilt auch für das PDF.'},
+    {sel:['#tafelsw'],t:'Tafel oben oder unten',x:'In jedem Klassenraum hängt die Tafel woanders. Stell hier ein, ob sie oben oder unten ist. Die Tische werden mitgespiegelt, und das PDF zeigt die Tafel auf der richtigen Seite.'},
     {sel:['#sizes','#zoom'],t:'Feldgröße und Zoom',x:'Für große Klassen wählst du ein größeres Feld. Mit dem Zoom machst du alles kleiner, damit du mehr siehst.'},
     {sel:['#feld'],t:'Das Feld',x:'Verschieb die Tische mit dem Finger. Wenn du einen Tisch antippst, wird er ausgewählt.'},
     {sel:['#auswahl','.item.sel'],needSel:true,t:'Tisch bearbeiten',x:'Bei einem ausgewählten Tisch kannst du ihn drehen, leer lassen oder entfernen. Leer gelassene Tische bleiben beim Auslosen frei.'},
     {sel:['#vbtn','#pdfbtn'],t:'Verlauf und PDF',x:'Im Verlauf stehen alle Auslosungen. Dort wählst du Runden aus, löschst sie oder machst ein PDF. „Als PDF“ speichert den aktuellen Plan.'},
-    {sel:['#fb'],t:'Feedback',x:'Schreib mir, was dir gefällt, was fehlt oder was nervt.'}
   ];
   var tourI=-1,tourSel=false;
   function tourEls(st){return st.sel.map(function(q){return document.querySelector(q);}).filter(Boolean);}
@@ -246,7 +246,7 @@
     else{render();next();}
   }
   function snap(label){
-    return {ts:Date.now(),label:label,rw:room.clientWidth,rh:room.clientHeight,z:zoom(),
+    return {ts:Date.now(),label:label,tf:state.tafel==='unten'?'unten':'oben',rw:room.clientWidth,rh:room.clientHeight,z:zoom(),
       items:state.tables.map(function(t){return {id:t.id,type:t.type,cx:t.cx,cy:t.cy,rot:t.rot,name:t.name,name2:t.name2,leer:t.leer};})};
   }
   function ordered(items,rh,z){
@@ -263,7 +263,7 @@
   }
   function showEntry(e){
     stopAnim();
-    cancelPlay();state.tables=e.items.map(function(it){return {id:it.id,type:it.type,cx:it.cx,cy:it.cy,rot:it.rot,name:it.name,name2:it.name2,leer:it.leer};});
+    cancelPlay();var fl=(e.tf==='unten')!==(state.tafel==='unten');state.tables=e.items.map(function(it){return {id:it.id,type:it.type,cx:it.cx,cy:fl?1-it.cy:it.cy,rot:fl?-it.rot:it.rot,name:it.name,name2:it.name2,leer:it.leer};});
     selected=null;save();render();
     say('Sitzplan angezeigt: '+(e.label||'Auslosung')+'.');
   }
@@ -317,9 +317,9 @@
     doc.text([e.label,new Date(e.ts).toLocaleDateString('de-DE')].filter(Boolean).join(' · '),PW-M,M+4,{align:'right'});
     var asp=e.rw/e.rh,W=PW-2*M,availH=PH-top-7-M,H=W/asp;
     if(H>availH){H=availH;W=H*asp;}
-    var X=(PW-W)/2,Y=top+7,k=W/e.rw;
-    doc.setFillColor(37,68,58);doc.rect(X,top,W,7,'F');
-    doc.setTextColor(255,255,255);doc.setFontSize(10);doc.text('Tafel',X+W/2,top+4.7,{align:'center'});
+    var bot=e.tf==='unten',X=(PW-W)/2,Y=bot?top:top+7,k=W/e.rw,by=bot?Y+H:top;
+    doc.setFillColor(37,68,58);doc.rect(X,by,W,7,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(10);doc.text('Tafel',X+W/2,by+4.7,{align:'center'});
     doc.setDrawColor(37,68,58);doc.setLineWidth(0.4);doc.rect(X,Y,W,H);
     e.items.forEach(function(it){
       var w=(it.type==='pult'?112:(it.type==='doppel'?176:88))*e.z*k,h=56*e.z*k,a=it.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
@@ -409,7 +409,12 @@
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
   function say(m){statusEl.textContent=m;}
   var SIZES=[{w:1,h:360},{w:1.5,h:480},{w:2,h:640},{w:3,h:860}];
+  function applyTafel(){
+    var bot=state.tafel==='unten';document.getElementById('feld').classList.toggle('unten',bot);
+    Array.prototype.forEach.call(document.querySelectorAll('#tafelsw button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.t===(bot?'unten':'oben')));});
+  }
   function applySize(){
+    applyTafel();
     var i=state.size||0,s=SIZES[i]||SIZES[0];
     var z=zoom();document.getElementById('feld').style.width=(s.w*z*100)+'%';
     room.style.height=(s.h*z)+'px';
@@ -679,29 +684,6 @@
   var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
   applyTheme();
-  if(location.hash==='#fb'){var fbd=document.getElementById('fb');if(fbd){fbd.open=true;setTimeout(function(){fbd.scrollIntoView({block:'start'});},0);}}
-  document.getElementById('fbsend').addEventListener('click',function(){
-    var btn=this,st=document.getElementById('fbstatus');
-    var txt=document.getElementById('fbtext').value.trim();
-    var who=document.getElementById('fbwho').value.trim();
-    if(!txt){st.textContent='Schreib bitte erst eine Nachricht.';return;}
-    if(!FEEDBACK_KEY){st.textContent='Das Feedback-Formular ist noch nicht verbunden.';return;}
-    var log=[],now=Date.now();
-    try{log=JSON.parse(localStorage.getItem('sitzplan-fb')||'[]').filter(function(x){return now-x<86400000;});}catch(e){}
-    if(log.length>=3){st.textContent='Du hast heute schon dreimal Feedback gesendet. Versuch es morgen wieder.';return;}
-    var isMail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(who);
-    btn.disabled=true;st.textContent='Wird gesendet…';
-    fetch('https://api.web3forms.com/submit',{
-      method:'POST',
-      headers:{'Content-Type':'application/json',Accept:'application/json'},
-      body:JSON.stringify({access_key:FEEDBACK_KEY,subject:'Feedback Sitzplan-Auslosung',from_name:'Sitzplan-Auslosung',name:isMail?'anonym':(who||'anonym'),email:isMail?who:undefined,message:txt,botcheck:document.getElementById('fbbot').checked})
-    }).then(function(r){return r.json();}).then(function(d){
-      if(d&&d.success){log.push(now);try{localStorage.setItem('sitzplan-fb',JSON.stringify(log));}catch(e){}document.getElementById('fbtext').value='';st.textContent='Danke für dein Feedback!';}
-      else st.textContent='Das hat nicht geklappt. Vielleicht ist das Limit für diesen Monat erreicht. Versuch es später nochmal.';
-    }).catch(function(){
-      st.textContent='Das hat nicht geklappt. Prüf deine Verbindung und versuch es nochmal.';
-    }).then(function(){btn.disabled=false;});
-  });
   document.getElementById('fill').addEventListener('click',function(){
     var n=names().length,need=n-freeSeats();
     if(!n){say('Trag zuerst Namen ein.');return;}
@@ -714,6 +696,12 @@
     }
     save();render();
     say(added<need?('Nur '+added+' Tische passten. Wähl ein größeres Feld.'):(added+' Tische angelegt.'));
+  });
+  document.getElementById('tafelsw').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var nt=b.dataset.t;if(nt===(state.tafel==='unten'?'unten':'oben'))return;
+    stopAll();state.tafel=nt;state.tables.forEach(function(t){t.cy=1-t.cy;t.rot=-t.rot;});
+    selected=null;save();applyTafel();render();say('Die Tafel ist jetzt '+nt+'. Die Tische wurden mitgespiegelt.');
   });
   document.getElementById('sizes').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;

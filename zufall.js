@@ -1,9 +1,10 @@
 (function(){
   var $=function(i){return document.getElementById(i);};
   var HK='neuland-gruppen-v1',RED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var S={anim:'',mode:'size',num:4,rest:'even',theme:0,tempo:1,sp:true,neu:true,rules:[],hist:{},cls:'',text:''};
+  var S={ord:false,anim:'',mode:'size',num:4,rest:'even',theme:0,tempo:1,sp:true,neu:true,rules:[],hist:{},cls:'',text:''};
   try{var o=JSON.parse(localStorage.getItem(HK));if(o&&typeof o==='object')for(var k in S)if(k in o)S[k]=o[k];}catch(e){}
   S.theme=(S.theme===2)?2:0;
+  if(['even','last','min'].indexOf(S.rest)<0)S.rest='even';
   S.num=Math.max(2,Math.min(12,Math.round(+S.num)||4));
   if(!Array.isArray(S.rules))S.rules=[];
   Object.keys(S.hist).forEach(function(k){
@@ -46,7 +47,8 @@
   // ---- Aufteilen ----
   function plan(n){
     var g,s=[],i;
-    if(S.mode==='count')g=Math.min(S.num,n);else g=Math.ceil(n/S.num);
+    if(S.mode==='size'&&S.rest==='min')g=Math.max(1,Math.floor(n/S.num));
+    else if(S.mode==='count')g=Math.min(S.num,n);else g=Math.ceil(n/S.num);
     if(S.mode==='size'&&S.rest==='last'){var f=Math.floor(n/S.num);for(i=0;i<f;i++)s.push(S.num);if(n%S.num)s.push(n%S.num);return s;}
     for(i=0;i<g;i++)s.push(Math.floor(n/g)+(i<n%g?1:0));
     return s;
@@ -75,8 +77,8 @@
   function score(G,m){var s=0;G.forEach(function(g){for(var i=0;i<g.length;i++)for(var j=i+1;j<g.length;j++)s+=m[pk(g[i],g[j])]||0;});return s;}
 
   // ---- Anzeige und Animationen ----
-  function build(G,th){
-    var grid=$('ggrid'),slots=[];grid.innerHTML='';
+  function build(G,th,ord){
+    var grid=$('ggrid'),slots=[];grid.innerHTML='';grid.classList.toggle('mitnr',!!ord);
     G.forEach(function(g,gi){
       var c=document.createElement('section'),h=document.createElement('h2'),ul=document.createElement('ul'),row=[];
       c.className='gk';c.style.setProperty('--gc',COL[gi%12][1]);h.textContent=gname(gi,th);
@@ -189,22 +191,6 @@
     later(r,mx+30,function(){g.classList.remove('plinko');});
     return mx;
   }
-  function aTrommel(r,order,tempo){
-    var n=order.length,st=stage(),cx=st.W/2,cy=Math.min(st.H/2,190),R=Math.max(40,Math.min(110,cy-25,st.W/2-60)),mx=0;
-    var drum=document.createElement('div');drum.className='trommel';
-    drum.style.cssText='width:'+(2*R+90)+'px;height:'+(2*R+90)+'px;left:'+(cx-R-45)+'px;top:'+(cy-R-45)+'px';
-    $('gbuehne').appendChild(drum);r.clones.push(drum);
-    order.forEach(function(it,i){
-      var k=clone(r,it,''),a0=rnd(0,360),dir=Math.random()<.5?1:-1,fr=[],j;
-      var t0=2000+(tempo===1?i*55:i*Math.max(280,Math.min(600,9000/n)));
-      for(j=0;j<=8;j++){var a=(a0+dir*j*70)*Math.PI/180,rr=R*(.45+.55*Math.abs(Math.sin(j+i)));fr.push({t:j*250,x:cx+rr*Math.cos(a)-k.w/2,y:cy+rr*Math.sin(a)-k.h/2,r:rnd(-60,60)});}
-      fr.push({t:t0,x:fr[8].x,y:fr[8].y,r:fr[8].r});
-      fr.push({t:t0+650,x:k.x,y:k.y,r:0,e:'cubic-bezier(.2,.8,.2,1)'});
-      var T=go(r,k.c,fr);mx=Math.max(mx,T);land(r,it,k,T);
-    });
-    later(r,mx+30,function(){drum.remove();});
-    return mx;
-  }
   function aDomino(r,order,tempo){
     var items=r.items.slice().sort(function(a,b){var A=a.li.getBoundingClientRect(),B=b.li.getBoundingClientRect();return (A.top-B.top)||(A.left-B.left);});
     var step=tempo===1?70:Math.max(120,Math.min(450,8000/items.length)),mx=0;
@@ -238,13 +224,13 @@
     });
     return mx;
   }
-  var ANIM=[['Karten mischen',aKarten],['Lotto',aLotto],['Sortierhut',aHut],['Walzen',aWalze],['Plinko',aPlinko],['Waschmaschine',aTrommel],['Domino-Welle',aDomino],['Kanonen',aKanonen],['Teleport',aTeleport]];
+  var ANIM=[['Karten mischen',aKarten],['Lotto',aLotto],['Sortierhut',aHut],['Walzen',aWalze],['Plinko',aPlinko],['Domino-Welle',aDomino],['Kanonen',aKanonen],['Teleport',aTeleport]];
   function show(G){
-    var slots=build(G),sp=S.sp?G.map(function(g){return Math.floor(Math.random()*g.length);}):null,items=[];
+    var slots=build(G,null,S.ord),sp=S.sp?G.map(function(g){return Math.floor(Math.random()*g.length);}):null,items=[];
     G.forEach(function(g,gi){g.forEach(function(n,si){items.push({n:n,gi:gi,si:si,li:slots[gi][si]});});});
     var r=run={timers:[],anims:[],clones:[],items:items,G:G,sp:sp,slots:slots,done:false},tempo=RED?0:S.tempo;
     if(!tempo){items.forEach(function(it){fill(it.li,it.n);});speakers(r,0);return;}
-    var idx=forced!=null?forced:(ANIM[+S.anim]&&S.anim!==''?+S.anim:Math.floor(Math.random()*ANIM.length));
+    var si=ANIM.map(function(a){return a[0];}).indexOf(S.anim),idx=forced!=null?forced:(si>=0?si:Math.floor(Math.random()*ANIM.length));
     say('Animation: '+ANIM[idx][0]);$('gskip').hidden=false;
     $('gbuehne').scrollIntoView({block:'start',behavior:'smooth'});
     var ms=ANIM[idx][1](r,shuffle(items.slice()),tempo);
@@ -265,7 +251,7 @@
       if(!S.neu||sc===0||t>200&&best)break;
     }
     if(!best){say('Mit diesen Regeln klappt es nicht. Nimm eine Regel raus oder mach die Gruppen größer.');return;}
-    S.hist[key]=[{ts:Date.now(),t:S.theme,g:best.map(function(g){return g.slice();})}].concat(S.hist[key]||[]).slice(0,40);save();vlist();
+    S.hist[key]=[{ts:Date.now(),t:S.theme,o:S.ord?1:0,g:best.map(function(g){return g.slice();})}].concat(S.hist[key]||[]).slice(0,40);save();vlist();
     show(best);
     if(run&&run.sp){S.hist[key][0].s=run.G.map(function(g,gi){return g[run.sp[gi]];});save();vlist();}
   };
@@ -273,16 +259,18 @@
 
   // ---- Bedienung ----
   function seg(id,attr,val){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(String(b.dataset[attr])===String(val)));});}
-  function num(){$('gnum').textContent=S.num+(S.mode==='size'?' pro Gruppe':' Gruppen');$('grest').hidden=S.mode!=='size';}
-  function sync(){seg('gm','m',S.mode);seg('gt','t',S.theme);seg('gp','p',S.tempo);$('gsp').checked=!!S.sp;$('gnew').checked=!!S.neu;$('grest').value=S.rest;num();}
+  var RH={even:'Alle Gruppen sind möglichst gleich groß, manche etwas kleiner als eingestellt.',last:'Volle Gruppen und eine kleinere Restgruppe.',min:'Jede Gruppe hat mindestens so viele Personen wie eingestellt, einige eine mehr.'};
+  function num(){$('grhint').textContent=S.mode==='size'?RH[S.rest]||'':'';$('gnum').textContent=S.num+(S.mode==='size'?' pro Gruppe':' Gruppen');$('grest').hidden=S.mode!=='size';}
+  function sync(){seg('gm','m',S.mode);seg('gt','t',S.theme);seg('gp','p',S.tempo);$('gsp').checked=!!S.sp;$('gord').checked=!!S.ord;$('gnew').checked=!!S.neu;$('grest').value=S.rest;num();}
   $('gm').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();sync();};
   $('gt').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.theme=+b.dataset.t;save();sync();};
   $('ganim').onchange=function(){S.anim=this.value;save();};
   $('gp').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.tempo=+b.dataset.p;save();sync();};
   $('gminus').onclick=function(){S.num=Math.max(2,S.num-1);save();num();};
   $('gplus').onclick=function(){S.num=Math.min(12,S.num+1);save();num();};
-  $('grest').onchange=function(){S.rest=this.value;save();};
+  $('grest').onchange=function(){S.rest=this.value;save();num();};
   $('gsp').onchange=function(){S.sp=this.checked;save();};
+  $('gord').onchange=function(){S.ord=this.checked;save();};
   $('gnew').onchange=function(){S.neu=this.checked;save();};
   $('rnie').onclick=function(){addRule('nie');};
   $('rimmer').onclick=function(){addRule('immer');};
@@ -304,10 +292,10 @@
       var d=document.createElement('div'),t=document.createElement('div'),p=document.createElement('p'),r=document.createElement('div');
       d.className='ve';t.className='vt';p.className='vp';r.className='row';
       t.textContent=e.ts?new Date(e.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Frühere Auslosung';
-      p.textContent=e.g.map(function(g,i){return gname(i,e.t)+': '+g.map(function(n){return (e.s&&e.s[i]===n?'★ ':'')+n;}).join(', ');}).join(' · ');
+      p.textContent=e.g.map(function(g,i){return (e.o?(i+1)+'. ':'')+gname(i,e.t)+': '+g.map(function(n,k){return (e.o?(k+1)+' ':'')+(e.s&&e.s[i]===n?'★ ':'')+n;}).join(', ');}).join(' · ');
       var b1=document.createElement('button'),b2=document.createElement('button');
       b1.textContent='Auf dem Feld zeigen';b2.textContent='Löschen';
-      b1.onclick=function(){finishRun(false);var sl=build(e.g,e.t);e.g.forEach(function(g,gi){g.forEach(function(n,si){fill(sl[gi][si],n);});});if(e.s)e.g.forEach(function(g,gi){var k=g.indexOf(e.s[gi]);if(k>=0)mark(sl[gi][k],g[k]);});say('Verlauf angezeigt.');$('gbuehne').scrollIntoView({block:'start'});};
+      b1.onclick=function(){finishRun(false);var sl=build(e.g,e.t,e.o);e.g.forEach(function(g,gi){g.forEach(function(n,si){fill(sl[gi][si],n);});});if(e.s)e.g.forEach(function(g,gi){var k=g.indexOf(e.s[gi]);if(k>=0)mark(sl[gi][k],g[k]);});say('Verlauf angezeigt.');$('gbuehne').scrollIntoView({block:'start'});};
       b2.onclick=function(){var l=S.hist[S.cls||'eigen'];l.splice(l.indexOf(e),1);save();vlist();};
       r.appendChild(b1);r.appendChild(b2);d.appendChild(t);d.appendChild(p);d.appendChild(r);box.appendChild(d);
     });
@@ -325,14 +313,16 @@
     {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Mit dem Schalter wechselst du zwischen hell und dunkel. Das i startet diese Tour.'},
     {sel:['#gk','#gn'],t:'Klasse und Namen',x:'Wähl eine Klasse aus dem Sitzplan. Ihre Namen erscheinen darunter. Du kannst die Liste hier ändern, die Klasse im Sitzplan bleibt dabei unberührt. Mit „Eigene Liste“ tippst du Namen selbst ein.'},
     {sel:['#chips','#gc'],t:'Wer ist da?',x:'Tipp einen Namen an, wenn jemand fehlt. Er wird dann nicht eingeteilt. Noch einmal antippen holt ihn zurück.'},
-    {sel:['#gm','.stepper','#grest'],t:'Aufteilen',x:'Wähl, ob du sagst, wie viele Personen in eine Gruppe sollen oder wie viele Gruppen es geben soll. Mit − und + stellst du die Zahl ein. Geht es nicht auf, entscheidest du, ob der Rest gleichmäßig verteilt wird oder eine eigene Gruppe bekommt.'},
+    {sel:['#gm','.stepper','#grest'],t:'Aufteilen',x:'Wähl, ob du sagst, wie viele Personen in eine Gruppe sollen oder wie viele Gruppen es geben soll. Mit − und + stellst du die Zahl ein. Geht es nicht auf, wählst du: „Möglichst gleich“ macht alle Gruppen fast gleich groß, „Rest als Gruppe“ legt eine kleinere Restgruppe an, „Mindestens“ gibt jeder Gruppe mindestens so viele Personen wie eingestellt.'},
     {sel:['#ra','#rb','#rnie','#rimmer','#rlist'],t:'Regeln',x:'Wähl zwei Personen aus. „Nie zusammen“ trennt sie, „Immer zusammen“ steckt sie in dieselbe Gruppe. Die Regeln siehst du darunter, mit ✕ nimmst du eine wieder raus.'},
-    {sel:['#gt','#gsp','#gnew'],t:'Namen, Sprecher, Neue Mischung',x:'Die Gruppen heißen Farben oder Zahlen. Bei „Sprecher auslosen“ wird in jeder Gruppe einer mit ★ gezogen. „Neue Mischung“ vermeidet, dass dieselben Personen wie zuletzt wieder zusammenkommen.'},
+    {sel:['#gt','#gsp','#gnew','#gord'],t:'Namen, Sprecher, Mischung, Reihenfolge',x:'Die Gruppen heißen Farben oder Zahlen. Bei „Sprecher auslosen“ wird in jeder Gruppe einer mit ★ gezogen. „Neue Mischung“ vermeidet, dass dieselben Personen wie zuletzt wieder zusammenkommen. „Reihenfolge festlegen“ nummeriert die Gruppen und die Personen darin.'},
     {sel:['#gp','#ganim'],t:'Tempo und Animation',x:'„Sofort“ zeigt das Ergebnis direkt. Bei „Alle gleichzeitig“ und „Nacheinander“ läuft eine Animation. Bei „Animation“ wählst du eine bestimmte oder lässt jedes Mal den Zufall entscheiden.'},
     {sel:['#gdraw','#gskip'],t:'Auslosen',x:'Teilt die Gruppen ein. Mit „Überspringen“ beendest du eine laufende Animation sofort.'},
     {sel:['#gvbtn'],t:'Verlauf',x:'Hier stehen deine letzten Auslosungen dieser Klasse. Du kannst eine wieder auf dem Feld zeigen oder löschen. Sichern kannst du den Verlauf auf der Startseite.'}
   ]);
-  ANIM.forEach(function(a,i){var o=document.createElement('option');o.value=String(i);o.textContent=a[0];$('ganim').appendChild(o);});
-  if(!ANIM[+S.anim])S.anim='';$('ganim').value=S.anim;
+  ANIM.forEach(function(a){var o=document.createElement('option');o.value=a[0];o.textContent=a[0];$('ganim').appendChild(o);});
+  var OLDA=['Karten mischen','Lotto','Sortierhut','Walzen','Plinko','Waschmaschine','Domino-Welle','Kanonen','Teleport'];
+  if(/^\d+$/.test(String(S.anim)))S.anim=OLDA[+S.anim]||'';
+  if(!ANIM.some(function(a){return a[0]===S.anim;}))S.anim='';$('ganim').value=S.anim;
   fillCls();sync();loadList();vlist();
 })();
