@@ -9,7 +9,7 @@
 <title>Gruppen bilden</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="zufall.css?v=3">
+<link rel="stylesheet" href="zufall.css?v=4">
 </head>
 <body>
 <main>
@@ -64,6 +64,7 @@
   <div class="row"><button class="primary" id="gdraw">Auslosen</button><button id="gskip" hidden>Überspringen</button></div>
   <div id="status" aria-live="polite"></div>
   <div id="gbuehne"><div id="ggrid" class="ggrid"></div></div>
+  <div class="row" id="gsave" hidden><button id="gpdf">Als PDF speichern</button><button id="gbild">Als Bild speichern</button></div>
   <div class="row"><button id="gvbtn">Verlauf</button></div>
   <section id="gverlauf" class="vl" hidden>
     <strong>Verlauf</strong>
@@ -74,7 +75,8 @@
   <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
 <script src="start.js?v=1"></script>
+<script src="jspdf.umd.min.js?v=1"></script>
 <script src="tour.js?v=2"></script>
-<script src="zufall.js?v=7"></script>
+<script src="zufall.js?v=8"></script>
 </body>
 </html>

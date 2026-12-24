@@ -35,3 +35,4 @@
 .ggrid.mitnr .gk h2::before{content:counter(g) ". "}
 .ggrid.mitnr .slot{counter-increment:p}
 .ggrid.mitnr .slot.ok::before{content:counter(p) " ";opacity:.75;margin-right:.35em;font-weight:700}
+#gsave[hidden]{display:none}

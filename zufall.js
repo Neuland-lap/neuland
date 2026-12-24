@@ -90,14 +90,14 @@
   function fill(li,n){li.textContent=n;li.classList.remove('spin');li.classList.add('ok','pop');}
   function mark(li,n){li.textContent='★ '+n;li.classList.add('ok','sp','pop');}
   function later(r,ms,fn){r.timers.push(setTimeout(function(){if(!r.done)fn();},ms));}
-  function endRun(r){r.done=true;$('gskip').hidden=true;say('Ausgelost: '+r.G.length+(r.G.length===1?' Gruppe.':' Gruppen.')+(r.sp?' Die Sprecher sind mit ★ markiert.':''));}
+  function endRun(r){r.done=true;keep(r.G,S.theme,S.ord,r.sp?r.G.map(function(g,i){return g[r.sp[i]];}):null);$('gskip').hidden=true;say('Ausgelost: '+r.G.length+(r.G.length===1?' Gruppe.':' Gruppen.')+(r.sp?' Die Sprecher sind mit ★ markiert.':''));}
   function finishRun(complete){
     var r=run;if(!r||r.done)return;
     r.done=true;r.timers.forEach(function(t){clearTimeout(t);clearInterval(t);});
     r.anims.forEach(function(a){try{a.cancel();}catch(e){}});r.clones.forEach(function(c){c.remove();});
     $('gskip').hidden=true;$('gbuehne').classList.remove('plinko');
     if(complete){r.items.forEach(function(it){fill(it.li,it.n);});r.slots.forEach(function(s){s.forEach(function(l){l.classList.remove('hl');});});
-      if(r.sp)r.G.forEach(function(g,gi){mark(r.slots[gi][r.sp[gi]],g[r.sp[gi]]);});say('Ausgelost.');}
+      if(r.sp)r.G.forEach(function(g,gi){mark(r.slots[gi][r.sp[gi]],g[r.sp[gi]]);});say('Ausgelost.');keep(r.G,S.theme,S.ord,r.sp?r.G.map(function(g,i){return g[r.sp[i]];}):null);}
   }
   function speakers(r,tempo){
     if(r.done)return;
@@ -239,7 +239,7 @@
 
   // ---- Auslosen ----
   $('gdraw').onclick=function(){
-    finishRun(false);
+    finishRun(false);$('gsave').hidden=true;
     var P=people();
     if(P.length<2){say('Wähl mindestens 2 Personen aus.');return;}
     var sizes=plan(P.length),rl=S.rules.filter(function(r){return P.indexOf(r.a)>=0&&P.indexOf(r.b)>=0;});
@@ -284,6 +284,79 @@
   $('gk').onchange=function(){finishRun(false);S.cls=this.value;save();loadList();vlist();};
   $('gn').addEventListener('input',function(){if(!S.cls){S.text=this.value;save();}chips();});
 
+  // ---- Speichern als PDF oder Bild ----
+  var last=null;
+  function keep(G,th,ord,s,ts){
+    var c=classes().filter(function(x){return x.id===S.cls;})[0];
+    last={G:G.map(function(g){return g.slice();}),th:th,ord:ord,s:s,ts:ts===undefined?Date.now():ts,name:c?(c.name||''):''};
+    $('gsave').hidden=false;
+  }
+  function draw(){
+    var W=1240,M=60,GAP=30,n=last.G.length,cols=Math.min(3,Math.max(2,n)),cw=(W-2*M-(cols-1)*GAP)/cols,HH=72,LH=54,y=180,pos=[],i;
+    for(i=0;i<n;i+=cols){
+      var row=last.G.slice(i,i+cols),h=HH+24+LH*Math.max.apply(null,row.map(function(g){return g.length;}));
+      row.forEach(function(g,k){pos.push({x:M+k*(cw+GAP),y:y,h:h});});
+      y+=h+GAP;
+    }
+    var cv=document.createElement('canvas');cv.width=W;cv.height=y-GAP+M;
+    var x=cv.getContext('2d');
+    function text(t,px,py,max,size,col,bold){
+      x.fillStyle=col;
+      do{x.font=(bold?'700 ':'400 ')+size+'px -apple-system,Segoe UI,Arial,sans-serif';size-=2;}while(size>14&&x.measureText(t).width>max);
+      x.fillText(t,px,py,max);
+    }
+    x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.textBaseline='middle';
+    text(last.name?'Gruppen: '+last.name:'Gruppen',M,82,W-2*M,54,'#111',true);
+    var sub=[];
+    if(last.ts)sub.push(new Date(last.ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}));
+    if(last.s)sub.push('★ = Sprecher');
+    text(sub.join('   '),M,136,W-2*M,28,'#666');
+    last.G.forEach(function(g,gi){
+      var p=pos[gi],col=(last.th===0&&gi<12)?COL[gi][1]:'#444';
+      x.fillStyle=col;x.fillRect(p.x,p.y,cw,HH);
+      x.strokeStyle=col;x.lineWidth=4;x.strokeRect(p.x+2,p.y+2,cw-4,p.h-4);
+      text((last.ord?(gi+1)+'. ':'')+gname(gi,last.th),p.x+20,p.y+HH/2,cw-40,34,'#fff',true);
+      g.forEach(function(name,k){
+        var star=last.s&&last.s[gi]===name;
+        text((last.ord?(k+1)+'  ':'')+(star?'★ ':'')+name,p.x+20,p.y+HH+39+k*LH,cw-40,32,'#111',star);
+      });
+    });
+    return cv;
+  }
+  function fileName(end){
+    var d=new Date(last.ts||Date.now()),z=function(v){return (v<10?'0':'')+v;};
+    return 'gruppen'+(last.name?'-'+last.name.replace(/[^\wäöüÄÖÜß-]+/g,'-'):'')+'-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+end;
+  }
+  function download(blob,name){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
+  }
+  function give(blob,name,type){
+    var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+    if(touch&&navigator.canShare&&window.File){
+      var f=new File([blob],name,{type:type});
+      if(navigator.canShare({files:[f]})){
+        navigator.share({files:[f]}).catch(function(e){if(e.name!=='AbortError')download(blob,name);});
+        return;
+      }
+    }
+    download(blob,name);
+  }
+  $('gbild').onclick=function(){
+    if(!last)return;
+    var s=atob(draw().toDataURL('image/png').split(',')[1]),a=new Uint8Array(s.length),i;
+    for(i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+    give(new Blob([a],{type:'image/png'}),fileName('.png'),'image/png');
+  };
+  $('gpdf').onclick=function(){
+    if(!last)return;
+    if(!window.jspdf){say('PDF konnte nicht geladen werden. Lade die Seite neu.');return;}
+    var cv=draw(),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+    var f=Math.min(210/cv.width,297/cv.height);
+    doc.addImage(cv.toDataURL('image/png'),'PNG',(210-cv.width*f)/2,0,cv.width*f,cv.height*f,undefined,'FAST');
+    give(doc.output('blob'),fileName('.pdf'),'application/pdf');
+  };
+
   // ---- Verlauf ----
   function vlist(){
     var box=$('gvlist'),h=S.hist[S.cls||'eigen']||[];box.innerHTML='';
@@ -295,7 +368,7 @@
       p.textContent=e.g.map(function(g,i){return (e.o?(i+1)+'. ':'')+gname(i,e.t)+': '+g.map(function(n,k){return (e.o?(k+1)+' ':'')+(e.s&&e.s[i]===n?'★ ':'')+n;}).join(', ');}).join(' · ');
       var b1=document.createElement('button'),b2=document.createElement('button');
       b1.textContent='Auf dem Feld zeigen';b2.textContent='Löschen';
-      b1.onclick=function(){finishRun(false);var sl=build(e.g,e.t,e.o);e.g.forEach(function(g,gi){g.forEach(function(n,si){fill(sl[gi][si],n);});});if(e.s)e.g.forEach(function(g,gi){var k=g.indexOf(e.s[gi]);if(k>=0)mark(sl[gi][k],g[k]);});say('Verlauf angezeigt.');$('gbuehne').scrollIntoView({block:'start'});};
+      b1.onclick=function(){finishRun(false);var sl=build(e.g,e.t,e.o);e.g.forEach(function(g,gi){g.forEach(function(n,si){fill(sl[gi][si],n);});});if(e.s)e.g.forEach(function(g,gi){var k=g.indexOf(e.s[gi]);if(k>=0)mark(sl[gi][k],g[k]);});keep(e.g,e.t,e.o,e.s||null,e.ts||0);say('Verlauf angezeigt.');$('gbuehne').scrollIntoView({block:'start'});};
       b2.onclick=function(){var l=S.hist[S.cls||'eigen'];l.splice(l.indexOf(e),1);save();vlist();};
       r.appendChild(b1);r.appendChild(b2);d.appendChild(t);d.appendChild(p);d.appendChild(r);box.appendChild(d);
     });
@@ -317,7 +390,7 @@
     {sel:['#ra','#rb','#rnie','#rimmer','#rlist'],t:'Regeln',x:'Wähl zwei Personen aus. „Nie zusammen“ trennt sie, „Immer zusammen“ steckt sie in dieselbe Gruppe. Die Regeln siehst du darunter, mit ✕ nimmst du eine wieder raus.'},
     {sel:['#gt','#gsp','#gnew','#gord'],t:'Namen, Sprecher, Mischung, Reihenfolge',x:'Die Gruppen heißen Farben oder Zahlen. Bei „Sprecher auslosen“ wird in jeder Gruppe einer mit ★ gezogen. „Neue Mischung“ vermeidet, dass dieselben Personen wie zuletzt wieder zusammenkommen. „Reihenfolge festlegen“ nummeriert die Gruppen und die Personen darin.'},
     {sel:['#gp','#ganim'],t:'Tempo und Animation',x:'„Sofort“ zeigt das Ergebnis direkt. Bei „Alle gleichzeitig“ und „Nacheinander“ läuft eine Animation. Bei „Animation“ wählst du eine bestimmte oder lässt jedes Mal den Zufall entscheiden.'},
-    {sel:['#gdraw','#gskip'],t:'Auslosen',x:'Teilt die Gruppen ein. Mit „Überspringen“ beendest du eine laufende Animation sofort.'},
+    {sel:['#gdraw','#gskip'],t:'Auslosen',x:'Teilt die Gruppen ein. Mit „Überspringen“ beendest du eine laufende Animation sofort. Danach kannst du das Ergebnis als PDF oder Bild speichern.'},
     {sel:['#gvbtn'],t:'Verlauf',x:'Hier stehen deine letzten Auslosungen dieser Klasse. Du kannst eine wieder auf dem Feld zeigen oder löschen. Sichern kannst du den Verlauf auf der Startseite.'}
   ]);
   ANIM.forEach(function(a){var o=document.createElement('option');o.value=a[0];o.textContent=a[0];$('ganim').appendChild(o);});
