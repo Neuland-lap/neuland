@@ -15,24 +15,6 @@
   <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
   <h1>Neuland</h1>
   <p class="sub">Kleine Werkzeuge für den Alltag. Such dir eins aus.</p>
-  <div id="kontobar" class="kontobar">
-    <span id="ktext">Du nutzt Neuland als Gast.</span>
-    <button id="kmain" class="klink" type="button">Anmelden</button>
-  </div>
-  <section id="kpanel" class="kpanel" hidden aria-label="Konto">
-    <div class="seg" id="kmodes" role="group" aria-label="Konto-Aktion">
-      <button type="button" data-k="login" aria-pressed="true">Anmelden</button>
-      <button type="button" data-k="signup" aria-pressed="false">Registrieren</button>
-    </div>
-    <form id="kform" novalidate>
-      <input id="kuname" type="text" placeholder="Name (freiwillig)" autocomplete="name" maxlength="80" aria-label="Name, freiwillig">
-      <input id="kmail" type="email" placeholder="E-Mail-Adresse" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" aria-label="E-Mail-Adresse">
-      <input id="kpass" type="password" placeholder="Passwort" autocomplete="current-password" aria-label="Passwort">
-      <div class="row" style="margin:4px 0 0"><button type="submit" class="primary" id="ksubmit">Anmelden</button><button type="button" id="kforgot" class="klink">Passwort vergessen?</button></div>
-    </form>
-    <div id="kstatus" class="sub" style="margin:8px 0 0" aria-live="polite"></div>
-    <div id="khint" class="vsub" style="margin-top:6px">Die Registrierung ist gerade nur für Tester offen. Als Gast kannst du alles wie bisher nutzen. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</div>
-  </section>
   <nav class="kacheln" aria-label="Werkzeuge">
     <a class="kachel" href="sitzplan.html">
       <span class="kicon" aria-hidden="true">🪑</span>
@@ -75,8 +57,6 @@
 <script src="start.js?v=1"></script>
 <script src="sicherung.js?v=3"></script>
 <script src="feedback.js?v=1"></script>
-<script src="supabase.umd.js?v=1"></script>
-<script src="config.js?v=1"></script>
-<script src="cloud.js?v=3"></script>
+<script>try{localStorage.removeItem('sb-dzuwlngsownrunofnnav-auth-token');}catch(e){}</script>
 </body>
 </html>
