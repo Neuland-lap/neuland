@@ -9,6 +9,13 @@ function vorschlag(f){return f==='Sport'?0:HAUPT.indexOf(f)>=0?50:33}
 function gew(f){return S.gew[f]===undefined?vorschlag(f):S.gew[f]}
 function zahl(v,min,max,alt){v=Math.round(Number(v));return isFinite(v)&&String(v)!=='NaN'?Math.min(max,Math.max(min,v)):alt}
 function knopf(a,v,an,text){return '<button type="button" data-a="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+an+'">'+text+'</button>'}
+function stepper(k,wert,einheit,name){return '<div class="stepper"><button type="button" data-a="schritt" data-k="'+k+'" data-v="-1" aria-label="'+esc(name)+' weniger">−</button><output>'+wert+einheit+'</output><button type="button" data-a="schritt" data-k="'+k+'" data-v="1" aria-label="'+esc(name)+' mehr">+</button></div>'}
+function feld(titel,k,wert,einheit){return '<div class="feld"><b>'+esc(titel)+'</b>'+stepper(k,wert,einheit||'',titel)+'</div>'}
+function aendere(k,d){
+ if(k==='anzahl')S.anzahl=zahl(S.anzahl+d,1,40,S.anzahl);
+ else if(k==='ks'||k==='km')S[k]=zahl(S[k]+d,1,8,S[k]);
+ else{var f=k==='gewl'?null:S.faecher[+k.slice(1)],alt=f===null?S.gewL:gew(f),neu=zahl(d>0?Math.floor(alt/5)*5+5:Math.ceil(alt/5)*5-5,0,100,alt);if(f===null)S.gewL=neu;else S.gew[f]=neu}
+}
 function draw(){
  var h='';
  if(schritt===0)h='<h2>Wer bist du?</h2><div class="wahl">'+knopf('rolle','s',false,'🎒 Schüler')+knopf('rolle','l',false,'🧑‍🏫 Lehrkraft')+'</div>';
@@ -17,26 +24,18 @@ function draw(){
   if(schritt===1&&S.rolle==='s'){
    h+='<h2>Welche Fächer hast du?</h2><div class="wahl">'+FAECHER.concat(S.eigene).map(function(f){var an=S.faecher.indexOf(f)>=0;return knopf('fach',f,an,(an?'✓ ':'')+esc(f))}).join('')+'</div><label for="neu">Eigenes Fach</label><div class="row"><input id="neu" type="text" maxlength="30" placeholder="z. B. Darstellendes Spiel"><button type="button" data-a="plus">Hinzufügen</button></div>';
   }else if(schritt===1){
-   h+='<h2>Deine Klasse</h2><label for="anzahl">Anzahl Schüler</label><input id="anzahl" type="number" inputmode="numeric" min="1" max="40" value="'+S.anzahl+'"><label for="fachname">Fach oder Kurs (freiwillig)</label><input id="fachname" type="text" maxlength="30" value="'+esc(S.fach)+'" placeholder="z. B. Mathe 9b">';
+   h+='<h2>Deine Klasse</h2>'+feld('Anzahl Schüler','anzahl',S.anzahl)+'<label for="fachname">Fach oder Kurs (freiwillig)</label><input id="fachname" type="text" maxlength="30" value="'+esc(S.fach)+'" placeholder="z. B. Mathe 9b">';
   }else if(schritt===2){
-   h+='<h2>Schule</h2><label for="land">Bundesland</label><select id="land">'+LAENDER.map(function(l){return '<option'+(l===S.land?' selected':'')+'>'+l+'</option>'}).join('')+'</select><label>Bewertung</label><div class="wahl">'+knopf('sys','n',!S.punkte,'Noten 1 bis 6')+knopf('sys','p',S.punkte,'Punkte 0 bis 15')+'</div><label for="ks">Schriftliche Noten (Spalten)</label><input id="ks" type="number" inputmode="numeric" min="1" max="8" value="'+S.ks+'"><label for="km">Mündliche Noten (Spalten)</label><input id="km" type="number" inputmode="numeric" min="1" max="8" value="'+S.km+'">';
+   h+='<h2>Schule</h2><label for="land">Bundesland</label><select id="land">'+LAENDER.map(function(l){return '<option'+(l===S.land?' selected':'')+'>'+l+'</option>'}).join('')+'</select><label>Bewertung</label><div class="wahl">'+knopf('sys','n',!S.punkte,'Noten 1 bis 6')+knopf('sys','p',S.punkte,'Punkte 0 bis 15')+'</div>'+feld('Schriftliche Noten','ks',S.ks)+feld('Mündliche Noten','km',S.km);
   }else{
    h+='<h2>Wie viel zählt schriftlich?</h2><p>Der Rest ist mündlich. Das sind nur Vorschläge. Frag nach, was an deiner Schule gilt.</p>'+
-   (S.rolle==='s'?S.faecher.map(function(f,i){return '<div class="zeile"><span>'+esc(f)+'</span><input type="number" inputmode="numeric" min="0" max="100" data-g="'+i+'" value="'+gew(f)+'" aria-label="Prozent schriftlich in '+esc(f)+'"> %</div>'}).join(''):'<div class="zeile"><span>Schriftlich</span><input id="gewl" type="number" inputmode="numeric" min="0" max="100" value="'+S.gewL+'" aria-label="Prozent schriftlich"> %</div>');
+   (S.rolle==='s'?S.faecher.map(function(f,i){return feld(f,'g'+i,gew(f),' %')}).join(''):feld('Schriftlich','gewl',S.gewL,' %'));
   }
   h+='<div class="row" style="margin-top:16px"><button type="button" data-a="zurueck">Zurück</button><button type="button" class="primary" data-a="'+(schritt<3?'weiter">Weiter':'laden">⬇️ Excel herunterladen')+'</button></div>';
  }
  box.innerHTML=h+'<p aria-live="polite">'+msg+'</p>';
 }
-box.addEventListener('input',function(e){var t=e.target,v=t.value;
- if(t.id==='fachname')S.fach=v;
- if(v==='')return;
- if(t.id==='anzahl')S.anzahl=zahl(v,1,40,S.anzahl);
- if(t.id==='ks')S.ks=zahl(v,1,8,S.ks);
- if(t.id==='km')S.km=zahl(v,1,8,S.km);
- if(t.id==='gewl')S.gewL=zahl(v,0,100,S.gewL);
- if(t.dataset.g!==undefined){var f=S.faecher[+t.dataset.g];S.gew[f]=zahl(v,0,100,gew(f))}
-});
+box.addEventListener('input',function(e){if(e.target.id==='fachname')S.fach=e.target.value});
 box.addEventListener('change',function(e){if(e.target.id==='land')S.land=e.target.value});
 box.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='neu'){e.preventDefault();plus()}});
 function plus(){var i=document.getElementById('neu'),f=i.value.trim();if(!f)return;
@@ -46,6 +45,7 @@ box.addEventListener('click',function(e){
  if(a==='rolle'){S.rolle=v;schritt=1}
  if(a==='fach'){var i=S.faecher.indexOf(v);if(i<0)S.faecher.push(v);else S.faecher.splice(i,1)}
  if(a==='plus'){plus();return}
+ if(a==='schritt'){var k=b.dataset.k;aendere(k,+v);draw();var n=box.querySelector('[data-k="'+k+'"][data-v="'+v+'"]');if(n)n.focus({preventScroll:true});return}
  if(a==='sys')S.punkte=v==='p';
  if(a==='zurueck')schritt--;
  if(a==='weiter'){if(schritt===1&&S.rolle==='s'&&!S.faecher.length)msg='Wähl mindestens ein Fach.';else schritt++}
@@ -54,22 +54,26 @@ box.addEventListener('click',function(e){
  if(a==='rolle'||a==='weiter'||a==='zurueck')window.scrollTo(0,0);
 });
 function baue(){
- var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Noten',{views:[{state:'frozen',xSplit:1,ySplit:4,showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+ var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Noten',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
  wb.calcProperties.fullCalcOnLoad=true;
  var L=function(n){return ws.getColumn(n).letter},schueler=S.rolle==='s';
  var zeilen=schueler?S.faecher:Array.from({length:S.anzahl},function(_,i){return 'Schüler '+(i+1)});
- var kopf=[schueler?'Fach':'Name'];
- for(var i=1;i<=S.ks;i++)kopf.push('Schriftl. '+i);
- for(i=1;i<=S.km;i++)kopf.push('Mündl. '+i);
- kopf.push('Schriftl. zählt','Ø schriftl.','Ø mündl.','Gesamt');
- var cG=2+S.ks+S.km,cS=cG+1,cM=cG+2,cE=cG+3,von=5,bis=4+zeilen.length;
+
+ var cG=2+S.ks+S.km,cS=cG+1,cM=cG+2,cE=cG+3,von=6,bis=5+zeilen.length;
  function fuell(c,f){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+f}}}
  function zelle(r,k,wert,f,fett,fmt){var c=ws.getCell(r,k),r1={style:'thin',color:{argb:'FFD9D3F0'}};c.value=wert;c.font={name:'Arial',bold:!!fett};c.border={top:r1,left:r1,bottom:r1,right:r1};c.alignment={vertical:'middle',horizontal:k===1?'left':'center',wrapText:true};if(f)fuell(c,f);if(fmt)c.numFmt=fmt;return c}
  ws.getCell('A1').value=(schueler?'Meine Noten':'Klassennoten'+(S.fach?' · '+S.fach:''))+' · '+S.land;ws.getCell('A1').font={name:'Arial',size:16,bold:true};
  ws.getCell('A2').value='Nur die gelben Felder ausfüllen'+(S.punkte?' (Punkte 0 bis 15).':' (Noten 1 bis 6).');ws.getCell('A2').font={name:'Arial',italic:true};
- kopf.forEach(function(t,k){var c=zelle(4,k+1,t,'1D1640',true);c.font={name:'Arial',bold:true,color:{argb:'FFFFFFFF'}}});ws.getRow(4).height=30;
+ function kopf(r,k,t,f){var c=zelle(r,k,t,f,true);c.font={name:'Arial',bold:true,color:{argb:'FFFFFFFF'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true};return c}
+ function gruppe(k1,k2,t,f){kopf(4,k1,t,f);for(var k=k1+1;k<=k2;k++)kopf(4,k,null,f);if(k2>k1)ws.mergeCells(4,k1,4,k2)}
+ kopf(4,1,schueler?'Fach':'Name','1D1640');kopf(5,1,null,'1D1640');ws.mergeCells(4,1,5,1);
+ gruppe(2,1+S.ks,'Schriftlich','3B5BA5');gruppe(2+S.ks,1+S.ks+S.km,'Mündlich','2E7D5B');gruppe(cG,cE,'Auswertung','1D1640');
+ for(var i=1;i<=S.ks;i++)kopf(5,1+i,i,'3B5BA5');
+ for(i=1;i<=S.km;i++)kopf(5,1+S.ks+i,i,'2E7D5B');
+ ['Anteil schriftl.','Schnitt schriftl.','Schnitt mündl.','Gesamt'].forEach(function(t,n){kopf(5,cG+n,t,'1D1640')});
+ ws.getRow(4).height=22;ws.getRow(5).height=32;
  zeilen.forEach(function(name,n){
-  var r=von+n;zelle(r,1,name,schueler?null:'FFF9D6');
+  var r=von+n;ws.getRow(r).height=22;zelle(r,1,name,schueler?null:'FFF9D6');
   for(var k=2;k<cG;k++){zelle(r,k,null,'FFF9D6').dataValidation={type:'decimal',operator:'between',formulae:[S.punkte?0:0.7,S.punkte?15:6],allowBlank:true,showErrorMessage:true,error:S.punkte?'Bitte 0 bis 15.':'Bitte eine Note von 1 bis 6.'}}
   if(schueler||n===0)zelle(r,cG,(schueler?gew(name):S.gewL)/100,'FFF2B3',true,'0%');else zelle(r,cG,{formula:'$'+L(cG)+'$'+von},'F4F2FC',false,'0%');
   if(schueler||n===0)ws.getCell(r,cG).dataValidation={type:'decimal',operator:'between',formulae:[0,1],showErrorMessage:true,error:'Bitte 0 % bis 100 %.'};
@@ -89,7 +93,7 @@ function baue(){
   gr.forEach(function(t,k){var r=z+3+k;zelle(r,1,t[0]);zelle(r,2,{formula:'COUNTIFS('+rng+',"'+(S.punkte?'>=':'>')+t[1]+'",'+rng+',"'+(S.punkte?'<':'<=')+t[2]+'")'});ws.mergeCells(r,3,r,8);var c=zelle(r,3,{formula:'REPT("■",B'+r+')'});c.alignment={horizontal:'left'};c.font={name:'Arial',color:{argb:'FF5B4BC4'}}});
   var h=ws.getCell(z+10,1);h.value='Schülernoten nur auf Geräten speichern, die deine Schule dafür erlaubt. Die Endnote bleibt deine Entscheidung.';h.font={name:'Arial',size:9,color:{argb:'FFB00020'}};
  }
- ws.getColumn(1).width=26;for(i=2;i<=cE;i++)ws.getColumn(i).width=11;
+ ws.getColumn(1).width=26;for(i=2;i<=cE;i++)ws.getColumn(i).width=12;
  return wb;
 }
 function laden(){
