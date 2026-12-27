@@ -13,7 +13,8 @@ function stepper(k,wert,einheit,name){return '<div class="stepper"><button type=
 function feld(titel,k,wert,einheit){return '<div class="feld"><b>'+esc(titel)+'</b>'+stepper(k,wert,einheit||'',titel)+'</div>'}
 function aendere(k,d){
  if(k==='anzahl')S.anzahl=zahl(S.anzahl+d,1,40,S.anzahl);
- else if(k==='ks'||k==='km')S[k]=zahl(S[k]+d,1,8,S[k]);
+ else if(k==='ks')S.ks=zahl(S.ks+d,1,8,S.ks);
+ else if(k==='km')S.km=zahl(d>0?(S.km<10?S.km+1:Math.floor(S.km/5)*5+5):(S.km<=10?S.km-1:Math.ceil(S.km/5)*5-5),1,50,S.km);
  else{var f=k==='gewl'?null:S.faecher[+k.slice(1)],alt=f===null?S.gewL:gew(f),neu=zahl(d>0?Math.floor(alt/5)*5+5:Math.ceil(alt/5)*5-5,0,100,alt);if(f===null)S.gewL=neu;else S.gew[f]=neu}
 }
 function draw(){
@@ -63,7 +64,8 @@ function baue(){
  function fuell(c,f){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+f}}}
  function zelle(r,k,wert,f,fett,fmt){var c=ws.getCell(r,k),r1={style:'thin',color:{argb:'FFD9D3F0'}};c.value=wert;c.font={name:'Arial',bold:!!fett};c.border={top:r1,left:r1,bottom:r1,right:r1};c.alignment={vertical:'middle',horizontal:k===1?'left':'center',wrapText:true};if(f)fuell(c,f);if(fmt)c.numFmt=fmt;return c}
  ws.getCell('A1').value=(schueler?'Meine Noten':'Klassennoten'+(S.fach?' · '+S.fach:''))+' · '+S.land;ws.getCell('A1').font={name:'Arial',size:16,bold:true};
- ws.getCell('A2').value='Nur die gelben Felder ausfüllen'+(S.punkte?' (Punkte 0 bis 15).':' (Noten 1 bis 6).');ws.getCell('A2').font={name:'Arial',italic:true};
+ ws.getCell('A2').value='Nur die gelben Felder ausfüllen'+(S.punkte?' (Punkte 0 bis 15).':' (Noten 1 bis 6, auch 2+ oder 2-).');ws.getCell('A2').font={name:'Arial',italic:true};
+ if(!S.punkte){ws.getCell('A3').value='Plus/Minus zählt';ws.getCell('A3').font={name:'Arial',bold:true};zelle(3,2,0.25,'FFF2B3',true,'0.00').dataValidation={type:'decimal',operator:'between',formulae:[0,0.5],showErrorMessage:true,error:'Bitte 0 bis 0,5.'}}
  function kopf(r,k,t,f){var c=zelle(r,k,t,f,true);c.font={name:'Arial',bold:true,color:{argb:'FFFFFFFF'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true};return c}
  function gruppe(k1,k2,t,f){kopf(4,k1,t,f);for(var k=k1+1;k<=k2;k++)kopf(4,k,null,f);if(k2>k1)ws.mergeCells(4,k1,4,k2)}
  kopf(4,1,schueler?'Fach':'Name','1D1640');kopf(5,1,null,'1D1640');ws.mergeCells(4,1,5,1);
@@ -74,10 +76,15 @@ function baue(){
  ws.getRow(4).height=22;ws.getRow(5).height=32;
  zeilen.forEach(function(name,n){
   var r=von+n;ws.getRow(r).height=22;zelle(r,1,name,schueler?null:'FFF9D6');
-  for(var k=2;k<cG;k++){zelle(r,k,null,'FFF9D6').dataValidation={type:'decimal',operator:'between',formulae:[S.punkte?0:0.7,S.punkte?15:6],allowBlank:true,showErrorMessage:true,error:S.punkte?'Bitte 0 bis 15.':'Bitte eine Note von 1 bis 6.'}}
+  for(var k=2;k<cG;k++){
+   var x=L(k)+r,pruef=S.punkte?{type:'decimal',operator:'between',formulae:[0,15],error:'Bitte 0 bis 15.'}:{type:'custom',formulae:['OR(AND(ISNUMBER('+x+'),ABS('+x+')>=0.7,ABS('+x+')<=6),AND(LEN('+x+')=2,ISNUMBER(FIND(LEFT('+x+',1),"123456")),ISNUMBER(FIND(RIGHT('+x+',1),"+-"))))'],error:'Bitte eine Note wie 2, 2+, 2- oder 2,3.'};
+   pruef.allowBlank=true;pruef.showErrorMessage=true;zelle(r,k,null,'FFF9D6').dataValidation=pruef;
+   // versteckte Hilfsspalte macht aus 2+ und 2- eine Zahl; manche Programme lesen "2-" als -2
+   if(!S.punkte)ws.getCell(r,cE+k).value={formula:'IF('+x+'="","",IF(ISNUMBER('+x+'),IF('+x+'<0,-'+x+'+$B$3,'+x+'),LEFT('+x+',1)+IF(RIGHT('+x+',1)="+",-$B$3,$B$3)))'};
+  }
   if(schueler||n===0)zelle(r,cG,(schueler?gew(name):S.gewL)/100,'FFF2B3',true,'0%');else zelle(r,cG,{formula:'$'+L(cG)+'$'+von},'F4F2FC',false,'0%');
   if(schueler||n===0)ws.getCell(r,cG).dataValidation={type:'decimal',operator:'between',formulae:[0,1],showErrorMessage:true,error:'Bitte 0 % bis 100 %.'};
-  var s=L(2)+r+':'+L(1+S.ks)+r,m=L(2+S.ks)+r+':'+L(1+S.ks+S.km)+r,a=L(cS)+r,b=L(cM)+r,g=L(cG)+r;
+  var o=S.punkte?0:cE,s=L(o+2)+r+':'+L(o+1+S.ks)+r,m=L(o+2+S.ks)+r+':'+L(o+1+S.ks+S.km)+r,a=L(cS)+r,b=L(cM)+r,g=L(cG)+r;
   zelle(r,cS,{formula:'IF(COUNT('+s+'),AVERAGE('+s+'),"")'},'F4F2FC',false,'0.00');
   zelle(r,cM,{formula:'IF(COUNT('+m+'),AVERAGE('+m+'),"")'},'F4F2FC',false,'0.00');
   zelle(r,cE,{formula:'IF(AND(ISNUMBER('+a+'),ISNUMBER('+b+')),'+a+'*'+g+'+'+b+'*(1-'+g+'),IF(ISNUMBER('+a+'),'+a+',IF(ISNUMBER('+b+'),'+b+',"")))'},'F4F2FC',true,'0.00');
@@ -93,7 +100,8 @@ function baue(){
   gr.forEach(function(t,k){var r=z+3+k;zelle(r,1,t[0]);zelle(r,2,{formula:'COUNTIFS('+rng+',"'+(S.punkte?'>=':'>')+t[1]+'",'+rng+',"'+(S.punkte?'<':'<=')+t[2]+'")'});ws.mergeCells(r,3,r,8);var c=zelle(r,3,{formula:'REPT("■",B'+r+')'});c.alignment={horizontal:'left'};c.font={name:'Arial',color:{argb:'FF5B4BC4'}}});
   var h=ws.getCell(z+10,1);h.value='Schülernoten nur auf Geräten speichern, die deine Schule dafür erlaubt. Die Endnote bleibt deine Entscheidung.';h.font={name:'Arial',size:9,color:{argb:'FFB00020'}};
  }
- ws.getColumn(1).width=26;for(i=2;i<=cE;i++)ws.getColumn(i).width=12;
+ ws.getColumn(1).width=26;for(i=2;i<=cE;i++)ws.getColumn(i).width=i<cG&&S.km>8?7:12;
+ if(!S.punkte)for(i=2;i<cG;i++)ws.getColumn(cE+i).hidden=true;
  return wb;
 }
 function laden(){
