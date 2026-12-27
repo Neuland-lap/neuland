@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Neuland">
+<title>Notenrechner</title>
+<script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=8">
+<style>.wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}.wahl button{min-height:52px;text-align:center}.wahl button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}.zeile{display:flex;gap:10px;align-items:center;margin:8px 0}.zeile span{flex:1;overflow-wrap:anywhere}#nw input[type=number]{width:90px}#nw label{display:block;margin:12px 0 4px;font-weight:600}.punkte{color:var(--muted)}</style>
+</head>
+<body>
+<main class="start">
+  <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
+  <a class="zurueck" href="index.html">‹ Startseite</a>
+  <h1>Notenrechner</h1>
+  <p class="sub">Beantworte ein paar Fragen und du bekommst deine eigene Excel-Tabelle.</p>
+  <div id="nw"></div>
+  <p class="sub">Alles passiert auf deinem Gerät. Es wird nichts hochgeladen oder gespeichert.</p>
+  <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+</main>
+<script src="start.js?v=1"></script>
+<script src="wach.js?v=1"></script>
+<script src="exceljs.min.js?v=4.4.0"></script>
+<script src="noten.js?v=1"></script>
+</body>
+</html>

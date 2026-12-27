@@ -18,6 +18,7 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 | `sitzplan.html`, `app.js` | Sitzplan-Auslosung |
 | `zufall.html`, `zufall.js`, `zufall.css` | Gruppen bilden |
 | `werkzeuge.html`, `werkzeuge.js`, `werkzeuge.css` | Zufallswerkzeuge |
+| `noten.html`, `noten.js`, `exceljs.min.js` | Fragt ab und erzeugt eine Excel-Notentabelle |
 | `wach.js` | Bildschirm bleibt an |
 | `start.js` | Hell/Dunkel-Schalter (Startseite und Gruppen bilden) |
 | `sicherung.js` | Sichern und Laden auf der Startseite |
@@ -26,7 +27,7 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 | `style.css` | Aussehen für alle Seiten |
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
 | `jspdf.umd.min.js` | PDF-Bibliothek, selbst ausgeliefert |
-| `THIRD_PARTY.md` | Lizenz der PDF-Bibliothek |
+| `THIRD_PARTY.md` | Lizenzen der zwei Bibliotheken |
 | `SECURITY.md` | Sicherheit und Meldung von Lücken |
 
 ## Aktualisieren
