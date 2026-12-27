@@ -2,7 +2,7 @@
 
 Kleine Werkzeuge für den Alltag. Online: https://neuland-lap.github.io/neuland/
 
-Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System) und läuft auf GitHub Pages. Man kann alles als Gast nutzen. Klassen, Namen und Pläne bleiben im Browser des Geräts.
+Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System) und läuft auf GitHub Pages. Man braucht kein Konto. Klassen, Namen und Pläne bleiben im Browser des Geräts.
 
 ## Werkzeuge
 
@@ -14,11 +14,11 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Startseite mit Kacheln und Anmeldung |
+| `index.html` | Startseite mit Kacheln |
 | `sitzplan.html`, `app.js` | Sitzplan-Auslosung |
 | `zufall.html`, `zufall.js`, `zufall.css` | Gruppen bilden |
 | `werkzeuge.html`, `werkzeuge.js`, `werkzeuge.css` | Zufallswerkzeuge |
-| `cloud.js`, `config.js`, `supabase.umd.js` | Konto (nur Anmeldung) |
+| `wach.js` | Bildschirm bleibt an |
 | `start.js` | Hell/Dunkel-Schalter (Startseite und Gruppen bilden) |
 | `sicherung.js` | Sichern und Laden auf der Startseite |
 | `feedback.js` | Feedback-Formular auf der Startseite |
@@ -26,8 +26,7 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 | `style.css` | Aussehen für alle Seiten |
 | `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
 | `jspdf.umd.min.js` | PDF-Bibliothek, selbst ausgeliefert |
-| `supabase/migrations/001_grundstruktur.sql` | Datenbank-Befehle für Supabase |
-| `THIRD_PARTY.md` | Lizenzen der zwei Bibliotheken |
+| `THIRD_PARTY.md` | Lizenz der PDF-Bibliothek |
 | `SECURITY.md` | Sicherheit und Meldung von Lücken |
 
 ## Aktualisieren
@@ -36,4 +35,4 @@ Geänderte Dateien hochladen und die Versionsnummer (`?v=`) in den HTML-Seiten e
 
 ## Datenschutz und Sicherheit
 
-Siehe `datenschutz.html` und `SECURITY.md`. Keine Geheimnisse im Code: Secret key, service_role key und Datenbank-Passwort gehören nie ins Repository.
+Siehe `datenschutz.html` und `SECURITY.md`. Keine Passwörter oder geheimen Schlüssel ins Repository legen.
