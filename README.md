@@ -20,6 +20,8 @@ Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System
 | `werkzeuge.html`, `werkzeuge.js`, `werkzeuge.css` | Zufallswerkzeuge |
 | `noten.html`, `noten.js`, `exceljs.min.js` | Fragt ab und erzeugt eine Excel-Notentabelle |
 | `kurzbefehle.html`, `Schulmodus.zip`, `Stiller_Schulmodus.zip` | Kurzbefehle zum Herunterladen |
+| `nav.js` | Schnellwechsel zwischen den Werkzeugen |
+| `klasse.js` | Namen der Klasse aus den Werkzeugen speichern |
 | `wach.js` | Bildschirm bleibt an |
 | `start.js` | Hell/Dunkel-Schalter (Startseite und Gruppen bilden) |
 | `sicherung.js` | Sichern und Laden auf der Startseite |

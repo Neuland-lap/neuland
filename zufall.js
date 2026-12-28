@@ -280,8 +280,9 @@
     var o=document.createElement('option');o.value='';o.textContent='Eigene Liste';sel.appendChild(o);
     sel.value=(S.cls&&cs.some(function(c){return c.id===S.cls;}))?S.cls:(cs.length?cs[0].id:'');S.cls=sel.value;
   }
+  var neuKlasse=NeulandKlasse($('gn'),$('gundo'),function(){return S.cls;},function(){loadList();});
   function loadList(){var c=classes().filter(function(x){return x.id===S.cls;})[0];$('gn').value=c?(c.names||''):S.text;absent={};chips();}
-  $('gk').onchange=function(){finishRun(false);S.cls=this.value;save();loadList();vlist();};
+  $('gk').onchange=function(){finishRun(false);S.cls=this.value;save();neuKlasse();loadList();vlist();};
   $('gn').addEventListener('input',function(){if(!S.cls){S.text=this.value;save();}chips();});
 
   // ---- Speichern als PDF oder Bild ----
@@ -384,7 +385,7 @@
   NeulandTour.init([
     {sel:['h1'],t:'Willkommen bei Gruppen bilden',x:'Hier teilst du Personen zufällig in Gruppen ein. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
     {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Mit dem Schalter wechselst du zwischen hell und dunkel. Das i startet diese Tour.'},
-    {sel:['#gk','#gn'],t:'Klasse und Namen',x:'Wähl eine Klasse aus dem Sitzplan. Ihre Namen erscheinen darunter. Du kannst die Liste hier ändern, die Klasse im Sitzplan bleibt dabei unberührt. Mit „Eigene Liste“ tippst du Namen selbst ein.'},
+    {sel:['#gk','#gn'],t:'Klasse und Namen',x:'Wähl eine Klasse aus dem Sitzplan. Ihre Namen erscheinen darunter. Änderst du die Liste hier, wird die Klasse auch im Sitzplan geändert. Mit „Eigene Liste“ tippst du Namen selbst ein.'},
     {sel:['#chips','#gc'],t:'Wer ist da?',x:'Tipp einen Namen an, wenn jemand fehlt. Er wird dann nicht eingeteilt. Noch einmal antippen holt ihn zurück.'},
     {sel:['#gm','.stepper','#grest'],t:'Aufteilen',x:'Wähl, ob du sagst, wie viele Personen in eine Gruppe sollen oder wie viele Gruppen es geben soll. Mit − und + stellst du die Zahl ein. Geht es nicht auf, wählst du: „Möglichst gleich“ macht alle Gruppen fast gleich groß, „Rest als Gruppe“ legt eine kleinere Restgruppe an, „Mindestens“ gibt jeder Gruppe mindestens so viele Personen wie eingestellt.'},
     {sel:['#ra','#rb','#rnie','#rimmer','#rlist'],t:'Regeln',x:'Wähl zwei Personen aus. „Nie zusammen“ trennt sie, „Immer zusammen“ steckt sie in dieselbe Gruppe. Die Regeln siehst du darunter, mit ✕ nimmst du eine wieder raus.'},

@@ -113,3 +113,14 @@ a.kachel:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .feld.unten{display:flex;flex-direction:column-reverse}
 .feld.unten .tafel{border-radius:0 0 10px 10px}
 .feld.unten .raum{border-top:2px solid var(--board);border-bottom:0;border-radius:10px 10px 0 0}
+
+/* gleich hohe Karten, Schweben beim Darüberfahren (Maus, Trackpad, Apple Pencil) */
+.kacheln{grid-auto-rows:1fr}
+a.kachel{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease,border-color .18s ease}
+a.kachel:hover{transform:translateY(-6px);box-shadow:0 12px 26px rgba(0,0,0,.18);filter:brightness(1.04)}
+a.kachel:active{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){a.kachel{transition:none}a.kachel:hover{transform:none}}
+.schnell{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.schnell a{flex:none;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+.schnell a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media print{.schnell{display:none}}

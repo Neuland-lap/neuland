@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Zufallswerkzeuge</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="zufall.css?v=1">
 <link rel="stylesheet" href="werkzeuge.css?v=4">
 </head>
@@ -28,7 +28,8 @@
     <div class="row" style="margin-top:4px"><select id="wk" aria-label="Klasse wählen"></select></div>
     <label for="wn">Namen (einen pro Zeile)</label>
     <textarea id="wn" placeholder="Anna&#10;Tom&#10;Chris"></textarea>
-    <div class="vsub" style="margin:2px 0 0">Änderungen hier verändern die Klasse im Sitzplan nicht.</div>
+    <div class="vsub" style="margin:2px 0 0">Änderungen werden in der Klasse gespeichert und gelten auch im Sitzplan.</div>
+    <button type="button" id="wundo" style="margin:6px 0" hidden>↩ Änderungen zurücknehmen</button>
     <div class="lbl">Wer ist da? <span id="wc" class="vsub"></span></div>
     <div id="wchips" class="chips"></div>
   </section>
@@ -82,8 +83,10 @@
 </main>
 <script src="start.js?v=1"></script>
 <script src="tour.js?v=2"></script>
-<script src="werkzeuge.js?v=3"></script>
+<script src="klasse.js?v=1"></script>
+<script src="werkzeuge.js?v=4"></script>
 <script src="wach.js?v=1"></script>
 <script>if(/[?&]von=arcade/.test(location.search)){var z=document.querySelector('.zurueck');z.href='https://neuland-lap.github.io/arcade/';z.textContent='‹ Arcade';var t=document.querySelector('#wtabs [data-w="0"]');if(t)t.click()}</script>
+<script src="nav.js?v=1"></script>
 </body>
 </html>

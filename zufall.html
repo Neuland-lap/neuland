@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Gruppen bilden</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="zufall.css?v=4">
 </head>
 <body>
@@ -23,7 +23,8 @@
   <div class="row" style="margin-top:4px"><select id="gk" aria-label="Klasse wählen"></select></div>
   <label for="gn">Namen (einen pro Zeile)</label>
   <textarea id="gn" placeholder="Anna&#10;Tom&#10;Chris"></textarea>
-  <div class="vsub" style="margin:2px 0 0">Änderungen hier verändern die Klasse im Sitzplan nicht.</div>
+  <div class="vsub" style="margin:2px 0 0">Änderungen werden in der Klasse gespeichert und gelten auch im Sitzplan.</div>
+    <button type="button" id="gundo" style="margin:6px 0" hidden>↩ Änderungen zurücknehmen</button>
   <div class="lbl">Wer ist da? <span id="gc" class="vsub"></span></div>
   <div id="chips" class="chips"></div>
 
@@ -77,7 +78,9 @@
 <script src="start.js?v=1"></script>
 <script src="jspdf.umd.min.js?v=1"></script>
 <script src="tour.js?v=2"></script>
-<script src="zufall.js?v=8"></script>
+<script src="klasse.js?v=1"></script>
+<script src="zufall.js?v=9"></script>
 <script src="wach.js?v=1"></script>
+<script src="nav.js?v=1"></script>
 </body>
 </html>

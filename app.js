@@ -711,6 +711,13 @@
   });
   applySize();
   namesEl.addEventListener('input',function(){state.names=namesEl.value;save();updateCount();});
+  window.addEventListener('storage',function(e){
+    if(e.key!==KEY||!e.newValue)return;
+    try{var neu=JSON.parse(e.newValue).classes||[];
+      store.classes.forEach(function(c){neu.forEach(function(n){if(n.id===c.id)c.names=n.names;});});
+      var t=state.names==null?'':state.names;if(namesEl.value!==t){namesEl.value=t;updateCount();}}catch(x){}
+  });
+  window.addEventListener('pageshow',function(e){if(e.persisted)location.reload();});
   window.addEventListener('resize',function(){
     state.tables.forEach(function(t){var el=elFor(t.id);if(el)place(el,t);});
   });

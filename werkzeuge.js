@@ -52,8 +52,9 @@
     var o=document.createElement('option');o.value='';o.textContent='Eigene Liste';sel.appendChild(o);
     sel.value=(S.cls&&cs.some(function(c){return c.id===S.cls;}))?S.cls:(cs.length?cs[0].id:'');S.cls=sel.value;
   }
+  var neuKlasse=NeulandKlasse($('wn'),$('wundo'),function(){return S.cls;},function(){loadList();});
   function loadList(){var c=classes().filter(function(x){return x.id===S.cls;})[0];$('wn').value=c?(c.names||''):S.text;absent={};done0=[];chips();}
-  $('wk').onchange=function(){clearT();S.cls=this.value;save();loadList();};
+  $('wk').onchange=function(){clearT();S.cls=this.value;save();neuKlasse();loadList();};
   $('wn').addEventListener('input',function(){if(!S.cls){S.text=this.value;save();}chips();});
 
   // ---- 1. Wer ist dran? ----

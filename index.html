@@ -8,12 +8,13 @@
 <meta name="apple-mobile-web-app-title" content="Neuland">
 <title>Neuland</title>
 <script>try{var th=JSON.parse(localStorage.getItem('sitzplan-v2')).theme;if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main class="start">
   <button id="themesw" class="themesw" role="switch" aria-checked="false" aria-label="Dunkelmodus" title="Hell oder dunkel"><span class="trk"><span class="knob"></span></span></button>
   <h1>Neuland</h1>
+  <p id="gruss" style="font-size:1.2rem;font-weight:700;margin:0">Hallo 👋</p>
   <p class="sub">Kleine Werkzeuge für den Alltag. Such dir eins aus.</p>
   <nav class="kacheln" aria-label="Werkzeuge">
     <a class="kachel" href="sitzplan.html">
@@ -46,7 +47,7 @@
       <span class="kt">Kurzbefehle</span>
       <span class="kx">Für Schule und Alltag, für iPhone und iPad. Kostenlos.</span>
     </a>
-    <div class="kachel zu" aria-hidden="true"><span class="schloss" aria-hidden="true">🔒</span></div>
+    <div class="kachel zu"><span class="schloss" aria-hidden="true">🔒</span><span class="kx">Demnächst verfügbar</span></div>
   </nav>
   <details class="fb" id="sicherung">
     <summary>Sichern und wiederherstellen</summary>
@@ -74,5 +75,6 @@
 <script src="feedback.js?v=1"></script>
 <script>try{localStorage.removeItem('sb-dzuwlngsownrunofnnav-auth-token');}catch(e){}</script>
 <script src="wach.js?v=1"></script>
+<script>(function(){var h=new Date().getHours();document.getElementById('gruss').textContent=(h>=5&&h<11?'Guten Morgen':h<17&&h>=11?'Hallo':h>=17&&h<22?'Guten Abend':'Noch wach?')+' 👋 Schön, dass du da bist.'})()</script>
 </body>
 </html>
