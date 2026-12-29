@@ -1,0 +1,26 @@
+// Glocke auf der Startseite: was ist neu, mit rotem Punkt
+(function(){
+  var NEU=[
+    [1,'Notenrechner',['📊 Eigene Excel-Tabelle für Schüler und Lehrkräfte']],
+    [2,'Kurzbefehle',['⚡ Für iPhone und iPad, kostenlos und mit Anleitung']],
+    [3,'Bedienung',['👥 Namen ändern in Gruppen und Zufall ändert die Klasse','🔁 Schnellwechsel zwischen den Werkzeugen','👋 Begrüßung und Karten, die schweben']],
+    [4,'Neues Aussehen',['🎡 Neues App-Symbol (vor dem Löschen des alten unten „Sichern“!)','🔔 Diese Glocke']]
+  ];
+  var KEY='neuland-gesehen',letzte=NEU[NEU.length-1][0],stand=0,main=document.querySelector('main.start');
+  if(!main)return;
+  try{stand=+localStorage.getItem(KEY)||0;}catch(e){}
+  var css=document.createElement('style');
+  css.textContent='.glocke{position:absolute;top:2px;right:62px;width:44px;height:44px;padding:0;background:none;border:0;border-radius:50%;font-size:1.35rem;cursor:pointer}.glocke i{position:absolute;top:7px;right:7px;width:11px;height:11px;border-radius:50%;background:#ff2d55;border:2px solid var(--card)}.news{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 24px}.news>div{max-width:480px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:16px;padding:18px}.news em{color:#d00036;font-style:normal;font-size:.9rem}';
+  document.head.appendChild(css);
+  var g=document.createElement('button');g.type='button';g.className='glocke';g.textContent='🔔';
+  var p=document.createElement('i');g.appendChild(p);main.appendChild(g);
+  function zeige(){var neu=stand<letzte;p.style.display=neu?'block':'none';g.setAttribute('aria-label',neu?'Neuigkeiten, es gibt Neues':'Neuigkeiten');}
+  g.addEventListener('click',function(){
+    var d=document.createElement('div');d.className='news';d.setAttribute('role','dialog');d.setAttribute('aria-label','Was ist neu');
+    d.innerHTML='<div><h2>🔔 Was ist neu</h2>'+NEU.slice().reverse().map(function(n){return '<h3>'+n[1]+(n[0]>stand?' <em>● neu</em>':'')+'</h3><ul>'+n[2].map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}).join('')+'<button type="button" class="primary">Schließen</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('button').addEventListener('click',function(){d.remove();});
+    stand=letzte;try{localStorage.setItem(KEY,letzte);}catch(e){}zeige();
+  });
+  zeige();
+})();
