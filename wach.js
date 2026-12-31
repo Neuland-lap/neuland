@@ -1,3 +1,5 @@
+// „Ausprobieren“-Tour nachladen, wenn die Adresse danach fragt
+if(/[?&]probier=/.test(location.search)){var pb=document.createElement('script');pb.src='probier.js?v=1';document.body.appendChild(pb)}
 // Bildschirm bleibt an, solange die Seite offen ist
 (function(){
 if(!navigator.wakeLock)return;

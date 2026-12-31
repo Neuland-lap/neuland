@@ -1,11 +1,11 @@
 // Glocke auf der Startseite: was ist neu, mit rotem Punkt
 (function(){
   var NEU=[
-    [1,'Notenrechner',[['📊 Eigene Excel-Tabelle für Schüler und Lehrkräfte','noten.html']]],
-    [2,'Kurzbefehle',[['⚡ Für iPhone und iPad, kostenlos und mit Anleitung','kurzbefehle.html']]],
-    [3,'Bedienung',[['👥 Namen ändern in Gruppen und Zufall ändert die Klasse','zufall.html'],['🔁 Schnellwechsel zwischen den Werkzeugen','sitzplan.html'],'👋 Begrüßung und Karten, die schweben']],
+    [1,'Notenrechner',[['📊 Eigene Excel-Tabelle für Schüler und Lehrkräfte','noten.html?probier=noten']]],
+    [2,'Kurzbefehle',[['⚡ Für iPhone und iPad, kostenlos und mit Anleitung','kurzbefehle.html?probier=kurz']]],
+    [3,'Bedienung',[['👥 Namen ändern in Gruppen und Zufall ändert die Klasse','zufall.html?probier=gruppen'],['🔁 Schnellwechsel zwischen den Werkzeugen','sitzplan.html?probier=schnell'],'👋 Begrüßung und Karten, die schweben']],
     [4,'Neues Aussehen',['🎡 Neues App-Symbol (vor dem Löschen des alten unten „Sichern“!)','🔔 Diese Glocke']],
-    [5,'Neue Kurzbefehle',[['🗓️ Stundenplan, Rucksack-Check, Hausaufgaben und Akku-Ansage','kurzbefehle.html']]]
+    [5,'Neue Kurzbefehle',[['🗓️ Stundenplan, Rucksack-Check, Hausaufgaben und Akku-Ansage','kurzbefehle.html?probier=kurz']]]
   ];
   function punktli(x){var t=typeof x==='string'?x:x[0];return '<li>'+t+(typeof x==='string'?'':' <a class="probier" href="'+x[1]+'" style="display:inline-block;margin:4px 0;padding:6px 12px;border-radius:999px;background:#1d6b4f;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Ausprobieren ›</a>')+'</li>'}
   var KEY='neuland-gesehen',letzte=NEU[NEU.length-1][0],stand=0,main=document.querySelector('main.start');
