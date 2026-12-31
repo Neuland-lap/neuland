@@ -1,42 +1,38 @@
-# Neuland
+# 🌱 Neuland
 
-Kleine Werkzeuge für den Alltag. Online: https://neuland-lap.github.io/neuland/
+Kleine, kostenlose Werkzeuge für Schule und Alltag. Ohne Konto, ohne Installation.
 
-Neuland ist eine statische Webseite (HTML, CSS und JavaScript, kein Build-System) und läuft auf GitHub Pages. Man braucht kein Konto. Klassen, Namen und Pläne bleiben im Browser des Geräts.
+**Online:** https://neuland-lap.github.io/neuland/ · **Spiele:** https://neuland-lap.github.io/arcade/
 
-## Werkzeuge
+## Was Neuland kann
 
-* **Sitzplan-Auslosung** (`sitzplan.html`): Namen eintragen, Tische verschieben und drehen, Plätze auslosen, Verlauf, PDF, Sicherung als Datei.
-* **Zufallswerkzeuge** (`werkzeuge.html`): Wer ist dran?, Würfel und Münze, Glücksrad, Ämter verteilen.
-* **Gruppen bilden** (`zufall.html`): Klasse aus dem Sitzplan wählen, Anwesende antippen, Gruppen auslosen, mit Regeln, Gruppennamen, Sprechern und zufälligen Animationen.
+| Werkzeug | Was es macht |
+|---|---|
+| 🪑 Sitzplan-Auslosung | Tische verschieben, Plätze auslosen, als PDF speichern |
+| 🎲 Gruppen bilden | Gruppen auslosen, mit Regeln, Namen und Animationen |
+| 🎡 Zufallswerkzeuge | Wer ist dran?, Würfel, Münze, Glücksrad, Ämter |
+| 📊 Notenrechner | Ein paar Fragen, dann gibt es eine eigene Excel-Tabelle |
+| ⚡ Kurzbefehle | Fertige Kurzbefehle für iPhone und iPad mit Anleitung |
 
-## Dateien
+## Datenschutz
+
+Klassen, Namen und Pläne bleiben im Browser des Geräts. Details in `datenschutz.html`.
+
+## Für Entwickler
+
+HTML, CSS und JavaScript ohne Build-System, gehostet mit GitHub Pages.
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Startseite mit Kacheln |
+| `index.html`, `start.js`, `news.js` | Startseite, Hell/Dunkel, Glocke „Was ist neu“ |
 | `sitzplan.html`, `app.js` | Sitzplan-Auslosung |
 | `zufall.html`, `zufall.js`, `zufall.css` | Gruppen bilden |
 | `werkzeuge.html`, `werkzeuge.js`, `werkzeuge.css` | Zufallswerkzeuge |
-| `noten.html`, `noten.js`, `exceljs.min.js` | Fragt ab und erzeugt eine Excel-Notentabelle |
-| `kurzbefehle.html`, `Schulmodus.zip`, `Stiller_Schulmodus.zip` | Kurzbefehle zum Herunterladen |
-| `nav.js` | Schnellwechsel zwischen den Werkzeugen |
-| `klasse.js` | Namen der Klasse aus den Werkzeugen speichern |
-| `wach.js` | Bildschirm bleibt an |
-| `start.js` | Hell/Dunkel-Schalter (Startseite und Gruppen bilden) |
-| `sicherung.js` | Sichern und Laden auf der Startseite |
-| `feedback.js` | Feedback-Formular auf der Startseite |
-| `tour.js` | Kurzanleitung für die neuen Seiten |
-| `style.css` | Aussehen für alle Seiten |
-| `impressum.html`, `datenschutz.html` | Rechtliche Seiten |
-| `jspdf.umd.min.js` | PDF-Bibliothek, selbst ausgeliefert |
-| `THIRD_PARTY.md` | Lizenzen der zwei Bibliotheken |
-| `SECURITY.md` | Sicherheit und Meldung von Lücken |
+| `noten.html`, `noten.js`, `exceljs.min.js` | Notenrechner |
+| `kurzbefehle.html`, `*.zip` | Kurzbefehle zum Herunterladen |
+| `nav.js`, `klasse.js` | Schnellwechsel, Namen der Klasse speichern |
+| `tour.js`, `probier.js` | Kurzanleitung und „Ausprobieren“-Touren |
+| `sicherung.js`, `feedback.js`, `wach.js` | Sicherung, Feedback, Bildschirm bleibt an |
+| `style.css` | Aussehen |
 
-## Aktualisieren
-
-Geänderte Dateien hochladen und die Versionsnummer (`?v=`) in den HTML-Seiten erhöhen, sonst zeigt der Browser die alte Datei aus dem Zwischenspeicher.
-
-## Datenschutz und Sicherheit
-
-Siehe `datenschutz.html` und `SECURITY.md`. Keine Passwörter oder geheimen Schlüssel ins Repository legen.
+Nach Änderungen die Versionsnummer (`?v=`) in den HTML-Seiten erhöhen. Keine Passwörter oder geheimen Schlüssel ins Repository legen. Lizenzen: `THIRD_PARTY.md`, Sicherheit: `SECURITY.md`.

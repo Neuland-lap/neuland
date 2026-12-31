@@ -19,7 +19,8 @@
   function zeige(){var neu=stand<letzte;p.style.display=neu?'block':'none';g.setAttribute('aria-label',neu?'Neuigkeiten, es gibt Neues':'Neuigkeiten');}
   g.addEventListener('click',function(){
     var d=document.createElement('div');d.className='news';d.setAttribute('role','dialog');d.setAttribute('aria-label','Was ist neu');
-    d.innerHTML='<div><h2>🔔 Was ist neu</h2>'+NEU.slice().reverse().map(function(n){return '<h3>'+n[1]+(n[0]>stand?' <em>● neu</em>':'')+'</h3><ul>'+n[2].map(function(x){return punktli(x);}).join('')+'</ul>';}).join('')+'<button type="button" class="primary">Schließen</button></div>';
+    var frisch=NEU.filter(function(x){return x[0]>stand;}).reverse();
+    d.innerHTML='<div><h2>🔔 Was ist neu</h2>'+(frisch.length?frisch.map(function(n){return '<h3>'+n[1]+'</h3><ul>'+n[2].map(function(x){return punktli(x);}).join('')+'</ul>';}).join(''):'<p>Du bist auf dem neuesten Stand. 🎉</p>')+'<button type="button" class="primary">Schließen</button></div>';
     document.body.appendChild(d);
     d.querySelector('button').addEventListener('click',function(){d.remove();});
     stand=letzte;try{localStorage.setItem(KEY,letzte);}catch(e){}zeige();
