@@ -49,6 +49,8 @@
     </a>
     <div class="kachel zu"><span class="schloss" aria-hidden="true">🔒</span><span class="kx">Demnächst verfügbar</span></div>
   </nav>
+  <div class="row" style="justify-content:center;margin:16px 0"><button id="teilen">📤 Neuland teilen</button></div>
+  <div id="teilstatus" class="sub" aria-live="polite" style="text-align:center"></div>
   <details class="fb" id="sicherung">
     <summary>Sichern und wiederherstellen</summary>
     <p style="margin:0 0 8px">Deine Klassen, Sitzpläne und Verläufe liegen nur in diesem Browser. Sichere sie als Datei, damit nichts verloren geht, oder hol sie auf einem anderen Gerät zurück.</p>
@@ -70,6 +72,7 @@
   </details>
   <p class="fuss"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
+<script>document.getElementById('teilen').onclick=function(){var url='https://neuland-lap.github.io/neuland/',st=document.getElementById('teilstatus');function kopieren(){(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){st.textContent='Link kopiert ✓'},function(){st.textContent=url})}if(navigator.share){navigator.share({title:'Neuland',text:'Kleine Werkzeuge für den Alltag',url:url}).catch(function(e){if(e.name!=='AbortError')kopieren()})}else kopieren()};</script>
 <script src="start.js?v=1"></script>
 <script src="sicherung.js?v=3"></script>
 <script src="feedback.js?v=1"></script>
