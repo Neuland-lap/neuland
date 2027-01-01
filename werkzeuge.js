@@ -256,7 +256,7 @@
   // ---- Kurzanleitung ----
   NeulandTour.init([
     {sel:['h1'],t:'Willkommen bei den Zufallswerkzeugen',x:'Hier findest du vier Werkzeuge: Wer ist dran?, Würfel und Münze, Glücksrad sowie Ämter und Dienste. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
-    {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Mit dem Schalter wechselst du zwischen hell und dunkel. Das i startet diese Tour.'},
+    {sel:['#tourbtn','#e-knopf'],t:'Hilfe und Einstellungen',x:'Das i startet diese Tour. Im Zahnrad stellst du Dunkelmodus, Textgröße und mehr ein.'},
     {sel:['#wtabs'],t:'Werkzeug wählen',x:'Tipp oben auf ein Werkzeug. Darunter siehst du dann seine Einstellungen.'},
     {sel:['#wk','#wn','#wchips'],before:function(){showTab(0);},t:'Klasse und Namen',x:'Wer ist dran? und Ämter nutzen deine Klassen aus dem Sitzplan. Tipp einen Namen an, wenn jemand fehlt. Mit „Eigene Liste“ tippst du Namen selbst ein.'},
     {sel:['#wrep','#wanim','#wgo0','#wreset0','#wres0'],before:function(){showTab(0);},t:'Wer ist dran?',x:'Zieht einen Namen mit Animation. Ohne Zurücklegen kommt jeder nur einmal dran, unten steht, wer schon dran war. „Neu starten“ holt alle zurück. Bei „Animation“ wählst du Walze, Countdown, Spotlight oder Roulette oder lässt den Zufall entscheiden.'},

@@ -154,7 +154,7 @@
   }
   var TOUR=[
     {sel:['h1'],t:'Willkommen bei Neuland',x:'Hier lost du Sitzplätze aus. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
-    {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Die Seite öffnet sich so, wie dein Gerät eingestellt ist. Mit dem Schalter wechselst du. Stellst du ihn wieder passend zum Gerät, ist es wieder automatisch. Das i startet diese Tour.'},
+    {sel:['#tourbtn','#e-knopf'],t:'Hilfe und Einstellungen',x:'Das i startet diese Tour. Im Zahnrad stellst du Dunkelmodus, Textgröße und mehr ein.'},
     {sel:['#klasse','#kneu','#kname','#kdel'],t:'Klassen',x:'Jede Klasse hat ihren eigenen Sitzplan. Wähl eine Klasse, lege eine neue an und gib ihr darunter einen Namen.'},
     {sel:['#names','#count'],t:'Namen',x:'Ein Name pro Zeile. Zwei Namen mit + dazwischen, zum Beispiel „Anna + Tom“, kommen auf einen Doppeltisch. Darunter siehst du, wie viele Namen und Plätze es gibt.'},
     {sel:['#draw','.stepper'],t:'Auslosen',x:'Verteilt die Namen auf die Tische. Mit − und + stellst du ein, wie viele Runden hintereinander gelost werden.'},

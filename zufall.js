@@ -384,7 +384,7 @@
   // ---- Kurzanleitung ----
   NeulandTour.init([
     {sel:['h1'],t:'Willkommen bei Gruppen bilden',x:'Hier teilst du Personen zufällig in Gruppen ein. Diese kurze Tour zeigt dir, wo was ist. Mit „Weiter“ und „Zurück“ gehst du durch, mit ✕ beendest du sie.'},
-    {sel:['#themesw','#tourbtn'],t:'Hell und dunkel',x:'Mit dem Schalter wechselst du zwischen hell und dunkel. Das i startet diese Tour.'},
+    {sel:['#tourbtn','#e-knopf'],t:'Hilfe und Einstellungen',x:'Das i startet diese Tour. Im Zahnrad stellst du Dunkelmodus, Textgröße und mehr ein.'},
     {sel:['#gk','#gn'],t:'Klasse und Namen',x:'Wähl eine Klasse aus dem Sitzplan. Ihre Namen erscheinen darunter. Änderst du die Liste hier, wird die Klasse auch im Sitzplan geändert. Mit „Eigene Liste“ tippst du Namen selbst ein.'},
     {sel:['#chips','#gc'],t:'Wer ist da?',x:'Tipp einen Namen an, wenn jemand fehlt. Er wird dann nicht eingeteilt. Noch einmal antippen holt ihn zurück.'},
     {sel:['#gm','.stepper','#grest'],t:'Aufteilen',x:'Wähl, ob du sagst, wie viele Personen in eine Gruppe sollen oder wie viele Gruppen es geben soll. Mit − und + stellst du die Zahl ein. Geht es nicht auf, wählst du: „Möglichst gleich“ macht alle Gruppen fast gleich groß, „Rest als Gruppe“ legt eine kleinere Restgruppe an, „Mindestens“ gibt jeder Gruppe mindestens so viele Personen wie eingestellt.'},
