@@ -6,10 +6,14 @@
  if(s.ruhig&&echt)window.matchMedia=function(q){return echt(/prefers-reduced-motion/.test(q)?'all':q)};
  var neuland=location.pathname.indexOf('/arcade/')<0;
  var css=document.createElement('style');
- css.textContent=(neuland?'#e-knopf{left:auto!important;right:8px}':'')+'html.e-fett body *{font-weight:700!important}'
+ css.textContent='html.e-fett body *{font-weight:700!important}'
  +'html.e-ruhig *,html.e-ruhig *:before,html.e-ruhig *:after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}'
  +'#e-inv{position:fixed;inset:-100px;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:2147483647}'
- +'#e-knopf{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;font-size:22px;background:none;border:0;padding:8px;cursor:pointer;z-index:20}'
+ +'html.e-mitleiste{padding-top:calc(env(safe-area-inset-top,0px) + 52px);scroll-padding-top:60px}'
+ +'#e-leiste{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;height:52px;padding:env(safe-area-inset-top,0px) 10px 0;z-index:50;font:700 18px system-ui,sans-serif;background:'+(neuland?'var(--bg,#fff);color:var(--ink,#111);border-bottom:1px solid var(--line,#ddd)':'#2b1a6b;color:#fff')+'}'
+ +(neuland?'a.zurueck[href="index.html"]{display:none}':'')+'#e-titel{margin-right:auto;color:inherit;text-decoration:none;padding:8px 2px}'
+ +'#e-leiste>button{position:relative!important;inset:auto!important;margin:0!important;width:44px;height:44px;flex:none}'
+ +'#e-knopf{font-size:22px;background:none;border:0;padding:0;cursor:pointer}'
  +'#e-box{border:0;border-radius:16px;padding:16px;width:min(320px,86vw);background:#fff;color:#1d1640;font:16px/1.4 system-ui,sans-serif}#e-box::backdrop{background:rgba(0,0,0,.4)}'
  +'#e-box h2{margin:0 0 8px;font-size:20px}#e-box p{margin:12px 0 4px}#e-box button{font:inherit;color:inherit;background:#eee;border:2px solid transparent;border-radius:10px;padding:8px 10px;margin:0 4px 4px 0}#e-box button[aria-pressed=true]{border-color:#2b6a4d;background:#dff1e7}';
  css.textContent+='@keyframes e-rein{from{opacity:0;transform:translateY(12px)}}'
@@ -40,9 +44,16 @@
   else{var neu=0;if(k==='ruhig'){var a=v===1?1:0;neu=!!s.ruhig!==!!a;s.ruhig=a;s.deko=v==='etwas'?1:0}else s[k]=v;try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}if(neu){location.reload();return}}
   anwenden();
  }
+ function leiste(zahn,istStart){
+  var l=document.createElement('div');l.id='e-leiste';
+  var t=document.createElement(istStart?'span':'a');t.id='e-titel';t.textContent=(istStart?'':'‹ ')+(neuland?'Neuland':'Arcade');if(!istStart)t.href='index.html';l.appendChild(t);
+  [].forEach.call(document.querySelectorAll('button'),function(x){var c=getComputedStyle(x),r=x.getBoundingClientRect();
+   if(x.id!=='themesw'&&r.width&&r.top<60&&(c.position==='fixed'||c.position==='absolute'))l.appendChild(x)});
+  l.appendChild(zahn);h.appendChild(l);h.classList.add('e-mitleiste');
+ }
  function start(){
   anwenden();
-  if(!/(\/|index\.html)$/.test(location.pathname))return;
+  var istStart=/(\/|index\.html)$/.test(location.pathname);
   var alt=document.getElementById('themesw');if(alt)alt.style.display='none';
   var b=document.createElement('button');b.id='e-knopf';b.textContent='⚙️';b.setAttribute('aria-label','Einstellungen');
   var d=document.createElement('dialog');d.id='e-box';d.innerHTML='<h2>Einstellungen</h2>';
@@ -50,7 +61,7 @@
    g[2].forEach(function(o){var x=document.createElement('button');x.textContent=o[1];x.setAttribute('aria-pressed',wert(g)===o[0]);
     x.onclick=function(){setze(g[0],o[0]);[].forEach.call(d.querySelectorAll('[data-g="'+g[0]+'"]'),function(y){y.setAttribute('aria-pressed',y===x)})};x.setAttribute('data-g',g[0]);d.appendChild(x)})});
   var z=document.createElement('p');z.innerHTML='<button>Fertig</button>';z.firstChild.onclick=function(){d.close()};d.appendChild(z);
-  b.onclick=function(){d.showModal()};document.body.appendChild(b);document.body.appendChild(d);
+  b.onclick=function(){d.showModal()};document.body.appendChild(d);leiste(b,istStart);
  }
  anwenden();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
