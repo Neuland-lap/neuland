@@ -23,6 +23,8 @@
  +'html.e-deko '+SEL+'{animation:none;transition:none;transform:none}'
  +'@media (prefers-reduced-motion:reduce){'+SEL+'{animation:none;transition:none}'+SEL+':active{transform:none}}';
  document.addEventListener('touchstart',function(){},{passive:true});
+ css.textContent+='html,body{touch-action:pan-x pan-y}input,select,textarea{font-size:max(16px,1em)!important}';
+ document.addEventListener('gesturestart',function(e){e.preventDefault()});
  h.appendChild(css);
  var G=[['groesse','Textgröße',[[0.9,'Klein'],[1,'Normal'],[1.15,'Groß'],[1.3,'Sehr groß']],1],
   ['fett','Schrift',[[0,'Normal'],[1,'Fett']],0],
